@@ -75,7 +75,7 @@ textarea{width:100%;min-height:110px;font-size:16px;line-height:1.4;font-family:
 .freelbl{text-align:center;font-weight:900;color:var(--soft);margin:-4px 0 8px;font-size:var(--fs,14px)}
 .w sup{line-height:0;margin-left:1px}
 .w.sw{cursor:pointer}
-#sheet .acts,#nlbl{display:none}#sheet.swapm .acts,#sheet.swapm #nlbl{display:flex}#nlbl{margin:4px 0}#sheet .acts .pri{background:var(--ink);color:var(--bg)}
+#sheet .acts,#nlbl{display:none}#sheet.swapm .acts,#sheet.swapm #nlbl{display:flex}#nlbl{margin:4px 0}#sheet.fresh #revert,#sheet.fresh #unmark,#sheet.fresh #back,#sheet:not(.fresh) #swno,#sheet:not(.fresh) #swcancel{display:none}#sheet .acts .pri{background:var(--ink);color:var(--bg)}
 #sheet .acts{margin-top:10px}#sheet.list textarea{display:none}
 #evbox{display:none;margin:0 0 12px}#sheet.notem #evbox{display:block}
 #evbox h4{margin:0 0 6px;font-size:16px;font-weight:900}
@@ -166,7 +166,7 @@ header{padding-top:calc(8px + env(safe-area-inset-top))}
   <div class="evf"><input type="time" id="evt" aria-label="Hora"><input id="evx" placeholder="Ej.: cita en el Hospital General" aria-label="Descripción de la cita"><button id="evadd">Añadir cita</button></div></div>
  <label for="note" id="nlbl" class="lbl">Motivo del cambio</label>
  <textarea id="note" placeholder="Apuntes sobre mamá para este día: medicación, médico, cómo ha estado…"></textarea>
- <div class="seg acts"><button id="swok" class="pri">Guardar</button><button id="swno" class="pri">Sin motivo</button><button id="revert">Deshacer este cambio</button><button id="unmark">Quitar solo la marca</button><button id="back">Ver todos los cambios</button></div>
+ <div class="seg acts"><button id="swok" class="pri">Guardar</button><button id="swno" class="pri">Guardar sin motivo</button><button id="swcancel">Cancelar el cambio</button><button id="revert">Deshacer este cambio</button><button id="unmark">Quitar solo la marca</button><button id="back">Ver todos los cambios</button></div>
 </div></div>
 <div id="toast" role="status"></div>
 <div id="login" hidden><form id="lform"><div class="lg"><svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><rect width="512" height="512" rx="112" fill="#f7f6f4"/><path d="M0 112A112 112 0 0 1 112 0H400A112 112 0 0 1 512 112V200H0Z" fill="#4a3428"/><rect x="140" y="40" width="34" height="80" rx="17" fill="#d6cfc6"/><rect x="338" y="40" width="34" height="80" rx="17" fill="#d6cfc6"/><text x="256" y="176" text-anchor="middle" font-size="84" fill="#fff" style="font-family:Nunito,system-ui,sans-serif;font-weight:900">Ekipo ML</text><rect x="56" y="236" width="400" height="58" rx="18" fill="#1a9be8"/><rect x="56" y="318" width="400" height="58" rx="18" fill="#f47a2a"/><rect x="56" y="400" width="400" height="58" rx="18" fill="#3cc84a"/><text x="430" y="278" text-anchor="end" font-size="40" fill="#fff" style="font-family:Nunito,system-ui,sans-serif;font-weight:900">A</text><text x="430" y="360" text-anchor="end" font-size="40" fill="#fff" style="font-family:Nunito,system-ui,sans-serif;font-weight:900">N</text><text x="430" y="442" text-anchor="end" font-size="40" fill="#fff" style="font-family:Nunito,system-ui,sans-serif;font-weight:900">M</text></svg></div><h2>Ekipo ML</h2><p>Escribe la contraseña de la familia para ver y editar el calendario.</p>
@@ -296,7 +296,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('#more,#morebtn'))doc
  if(t.id==='morebtn'){const m=document.getElementById('more');m.hidden=!m.hidden;return}
  if(t.closest('#more'))document.getElementById('more').hidden=true;
  if(t.id==='undo2'){document.getElementById('undo').click();return}
- if(t.id==='close'){sheet.className='';save();return}
+ if(t.id==='close'){if(sheet.classList.contains('fresh')){S.tool='view';render()}sheet.className='';save();return}
  if(t.id==='changes'||t.id==='back'){openList();return}
  if(t.id==='citas'){openCitas();return}
  if(t.dataset.dayOpen){openNote(t.dataset.dayOpen);return}
@@ -309,7 +309,8 @@ document.addEventListener('click',e=>{if(!e.target.closest('#more,#morebtn'))doc
   dl.save({filename:'cita-'+curK+'.ics',data:new Blob([ics],{type:'text/calendar'})}).then(()=>toast('Abre el archivo para añadirlo a tu calendario'),()=>toast('No se pudo descargar la cita'));return}
  if(t.dataset.evdel!==undefined){push();S.events[curK].splice(+t.dataset.evdel,1);if(!S.events[curK].length)delete S.events[curK];drawEv();render();return}
  if(t.dataset.open){openSwap(t.dataset.open);return}
- if(t.id==='swok'||t.id==='swno'){if(t.id==='swno'){const sw=S.swaps[curK];if(sw){sw.why='';if(S.swaps[sw.o])S.swaps[sw.o].why=''}}sheet.className='';save();render();toast('Semanas cambiadas');return}
+ if(t.id==='swok'||t.id==='swno'){if(t.id==='swno'){const sw=S.swaps[curK];if(sw){sw.why='';if(S.swaps[sw.o])S.swaps[sw.o].why=''}}const fr=sheet.classList.contains('fresh');sheet.className='';if(fr)S.tool='view';save();render();toast('Semanas cambiadas');return}
+ if(t.id==='swcancel'){const o=S.swaps[curK]?.o;if(o){doSwap(curK,o);delete S.swaps[curK];delete S.swaps[o]}sheet.className='';S.tool='view';render();toast('Cambio cancelado');return}
  if(t.id==='revert'){const o=S.swaps[curK]?.o;if(o){push();doSwap(curK,o);delete S.swaps[curK];delete S.swaps[o];render();sheet.className='';toast('Cambio deshecho: cada semana vuelve a su dueño')}return}
  if(t.id==='unmark'){const o=S.swaps[curK]?.o;if(o){push();delete S.swaps[curK];delete S.swaps[o];render();sheet.className='';toast('Marca quitada. Las semanas siguen cambiadas')}return}
  if(t.dataset.b!==undefined){S.brush=t.dataset.b;return render()}
@@ -320,7 +321,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('#more,#morebtn'))doc
   if(!S.sel||S.sel===k){S.sel=S.sel===k?'':k;return render()}
   push();const ka=S.sel;S.sel='';
   if(S.swaps[ka]?.o===k){doSwap(ka,k);delete S.swaps[ka];delete S.swaps[k];render();toast('Cambio deshecho: cada semana vuelve a su dueño');return}
-  doSwap(ka,k);S.swaps[ka]={o:k,why:''};S.swaps[k]={o:ka,why:''};render();openSwap(ka);return}
+  doSwap(ka,k);S.swaps[ka]={o:k,why:''};S.swaps[k]={o:ka,why:''};render();openSwap(ka,true);return}
  if(S.tool==='view'){const dd=e.target.closest('[data-day]');if(dd)openNote(dd.dataset.day)}
 });
 function doSwap(sa,sb){const a=parse(sa),b=parse(sb),wa=S.weeks[sa],wb=S.weeks[sb];if(wb)S.weeks[sa]=wb;else delete S.weeks[sa];if(wa)S.weeks[sb]=wa;else delete S.weeks[sb];
@@ -341,10 +342,10 @@ const sheet=document.getElementById('sheet'),note=document.getElementById('note'
 const parse=k=>new Date(+k.slice(0,4),k.slice(5,7)-1,+k.slice(8));
 let curM='note';
 const fmt=d=>d.toLocaleDateString('es-ES',{day:'numeric',month:'long'});
-function openSwap(k){const sw=S.swaps[k];if(!sw)return;curM='swap';curK=k;const a=parse(k),b=parse(sw.o),wa=S.weeks[k],wb=S.weeks[sw.o];
+function openSwap(k,fresh){const sw=S.swaps[k];if(!sw)return;curM='swap';curK=k;const a=parse(k),b=parse(sw.o),wa=S.weeks[k],wb=S.weeks[sw.o];
  document.getElementById('sdate').textContent='Semanas cambiadas';
  document.getElementById('who').innerHTML=`Semana del ${fmt(a)}: ahora ${wa?`<span style="color:${P[wa].c}">${P[wa].n}</span>`:'sin asignar'}<br>Semana del ${fmt(b)}: ahora ${wb?`<span style="color:${P[wb].c}">${P[wb].n}</span>`:'sin asignar'}`;
- note.placeholder='Motivo del cambio, por ejemplo: Agus me pidió cambiar porque se va de congreso';note.value=sw.why||'';sheet.className='open swapm';document.getElementById('list').innerHTML=''}
+ note.placeholder='Motivo del cambio, por ejemplo: Agus me pidió cambiar porque se va de congreso';note.value=sw.why||'';sheet.className='open swapm'+(fresh?' fresh':'');document.getElementById('list').innerHTML=''}
 function openNote(k){curM='note';curK=k;note.placeholder='Apuntes sobre mamá para este día: medicación, médico, cómo ha estado…';const d=parse(k),c=colorOf(d);
  document.getElementById('sdate').textContent=d.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
  const swk=S.swaps[key(monday(d))];document.getElementById('who').innerHTML=(c?`Le toca a <span style="color:${P[c].c}">${P[c].n}</span>`:'Sin asignar')+(swk?`<br><small>* Semana cambiada: ${esc(swk.why||'sin motivo')}</small>`:'');
