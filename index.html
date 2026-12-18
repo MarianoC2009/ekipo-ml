@@ -54,7 +54,7 @@ main{padding:18px 16px 40px}
 .sum div{background:var(--card);border-radius:14px;padding:8px 14px;font-weight:800;display:flex;gap:10px;align-items:center}
 .sum b{font-size:22px}
 .note{font-size:13px;color:var(--soft);margin:0 0 14px}
-.paint #grid{touch-action:none;user-select:none;-webkit-user-select:none}
+.paint #grid{user-select:none;-webkit-user-select:none}
 .has-note::after{content:"";position:absolute;bottom:3px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--ink)}
 .d.on.has-note::after{background:#fff}
 .view .d.in{cursor:pointer}.view .row{cursor:default}
@@ -140,6 +140,7 @@ main{flex:1 1 auto;min-height:0;overflow:hidden;display:flex;flex-direction:colu
 #lpw{font-size:16px;font-family:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px;min-height:48px}
 #lform button{background:var(--ink);color:var(--bg)}
 header{padding-top:calc(8px + env(safe-area-inset-top))}
+#done{background:var(--ink);color:var(--bg)}
 </style>
 </head>
 <body>
@@ -155,7 +156,7 @@ header{padding-top:calc(8px + env(safe-area-inset-top))}
  <p class="note" id="hint"></p>
  <div class="grid" id="grid"></div>
 </div></main>
-<div class="dock" id="dock"><div class="wrap"><div class="seg brush" id="brush"></div><div class="seg" id="modes"><button data-m="week">Semanas</button><button data-m="days">Días</button><button id="undo">Deshacer</button></div></div></div>
+<div class="dock" id="dock"><div class="wrap"><div class="seg brush" id="brush"></div><div class="seg" id="modes"><button data-m="week">Semanas</button><button data-m="days">Días</button><button id="done" class="pri">Listo</button><button id="undo">Deshacer</button></div></div></div>
 <div id="more" hidden><button id="citas">Próximas citas</button><button id="changes">Cambios de semana</button><button id="fill">Continuar rotación</button><button id="undo2">Deshacer</button></div>
 <nav id="tools" class="tabs"><button data-t="view">Ver</button><button data-t="paint">Pintar</button><button data-t="swap">Cambiar</button><button data-t="freem" id="emptyb">Vaciar</button><button id="morebtn">Más</button></nav>
 <div id="sheet" role="dialog" aria-label="Nota del día"><div class="in2">
@@ -273,7 +274,7 @@ function render(){S.year=Math.floor(S.a/12);
  // resumen de días del año
  const cnt={A:0,N:0,M:0};for(let d=new Date(S.year,0,1);d.getFullYear()===S.year;d.setDate(d.getDate()+1)){const c=colorOf(d);if(c)cnt[c]++}
  document.getElementById('sum').innerHTML=ORDER.map(k=>`<div><span class="brush"><span class="dot" style="background:${P[k].c};width:26px;height:26px;border-radius:8px;display:grid;place-items:center;color:#fff">${k}</span></span>${P[k].n} <b>${cnt[k]}</b> días en ${S.year}</div>`).join('');
- S.year=Math.floor(S.a/12);const hint=document.getElementById('hint');if(S.tool==='freey'){hint.innerHTML=`Borra todos los turnos, días pintados, cambios y meses vaciados de ${S.year}. Las notas y citas de mamá se mantienen. Pulsa otra vez el botón de arriba para volver a Vaciar mes. <button id="wipe" style="margin-top:8px;display:block;background:#d33;color:#fff">${armed?'¿Seguro? Toca otra vez para vaciar '+S.year:'Vaciar todo '+S.year}</button>`}else hint.textContent=S.tool==='freem'?'Toca un mes para vaciarlo (pulsa otra vez el botón para cambiar a Vaciar año): queda en blanco y fuera de la rotación, listo para repartirlo por días en Pintar. Vuelve a tocarlo para recuperar la rotación. Los meses vaciados llevan un borde discontinuo.':S.tool==='swap'?(S.sel?'Ahora toca la semana con la que quieres cambiarla. Las demás semanas no se mueven.':'Toca la primera semana que queréis cambiar, por ejemplo la de Agustín. Las semanas cambiadas llevan un asterisco: en Ver y notas tócalo, o pulsa Cambios arriba, para ver, editar o deshacer.'):S.tool==='view'?'Toca un día para ver quién está con mamá, añadir citas (médico, ambulatorio…) o escribir una nota. Los días con cita van rodeados en rosa y los días con nota llevan un punto.':S.mode==='week'?'Elige a quién le toca abajo y pasa el dedo por las semanas para pintarlas de lunes a domingo. Si una semana cruza dos meses se pinta en los dos.':'Por días: pasa el dedo por los días para repartir bloques de verano, por ejemplo 10 días cada uno.';
+ S.year=Math.floor(S.a/12);const hint=document.getElementById('hint');if(S.tool==='freey'){hint.innerHTML=`Borra todos los turnos, días pintados, cambios y meses vaciados de ${S.year}. Las notas y citas de mamá se mantienen. Pulsa otra vez el botón de arriba para volver a Vaciar mes. <button id="wipe" style="margin-top:8px;display:block;background:#d33;color:#fff">${armed?'¿Seguro? Toca otra vez para vaciar '+S.year:'Vaciar todo '+S.year}</button>`}else hint.textContent=S.tool==='freem'?'Toca un mes para vaciarlo (pulsa otra vez el botón para cambiar a Vaciar año): queda en blanco y fuera de la rotación, listo para repartirlo por días en Pintar. Vuelve a tocarlo para recuperar la rotación. Los meses vaciados llevan un borde discontinuo.':S.tool==='swap'?(S.sel?'Ahora toca la semana con la que quieres cambiarla. Las demás semanas no se mueven.':'Toca la primera semana que queréis cambiar, por ejemplo la de Agustín. Las semanas cambiadas llevan un asterisco: en Ver y notas tócalo, o pulsa Cambios arriba, para ver, editar o deshacer.'):S.tool==='view'?'Toca un día para ver quién está con mamá, añadir citas (médico, ambulatorio…) o escribir una nota. Los días con cita van rodeados en rosa y los días con nota llevan un punto.':S.mode==='week'?'Elige a quién le toca abajo y toca cada semana para pintarla de lunes a domingo. Deslizar no pinta, solo mueve el calendario. Si una semana cruza dos meses se pinta en los dos.':'Por días: toca los días para repartir bloques de verano, por ejemplo 10 días cada uno.';
  save();
 }
 
@@ -293,6 +294,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('#more,#morebtn'))doc
  if(t.id==='today'){const n=new Date();S.a=align(n.getFullYear()*12+n.getMonth(),+S.view);return render()}
   if(t.dataset.free){push();const f=t.dataset.free,mn=MES[+f.slice(5)-1];if(S.free[f]){delete S.free[f];render();toast(mn+' vuelve a la rotación por semanas')}else{S.free[f]=true;S.mode='days';render();toast(mn+' vacío: elige a quién y pasa el dedo por los días')}return}
  if(S.tool==='view'){const sw=e.target.closest('[data-sw]');if(sw){openSwap(sw.dataset.sw);return}}
+ if(t.id==='done'){S.tool='view';render();toast('Cambios guardados');return}
  if(t.id==='morebtn'){const m=document.getElementById('more');m.hidden=!m.hidden;return}
  if(t.closest('#more'))document.getElementById('more').hidden=true;
  if(t.id==='undo2'){document.getElementById('undo').click();return}
@@ -322,6 +324,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('#more,#morebtn'))doc
   push();const ka=S.sel;S.sel='';
   if(S.swaps[ka]?.o===k){doSwap(ka,k);delete S.swaps[ka];delete S.swaps[k];render();toast('Cambio deshecho: cada semana vuelve a su dueño');return}
   doSwap(ka,k);S.swaps[ka]={o:k,why:''};S.swaps[k]={o:ka,why:''};render();openSwap(ka,true);return}
+ if(S.tool==='paint'&&e.target.closest('#grid')){done=new Set();push();paintAt(e.clientX,e.clientY);render();return}
  if(S.tool==='view'){const dd=e.target.closest('[data-day]');if(dd)openNote(dd.dataset.day)}
 });
 function doSwap(sa,sb){const a=parse(sa),b=parse(sb),wa=S.weeks[sa],wb=S.weeks[sb];if(wb)S.weeks[sa]=wb;else delete S.weeks[sa];if(wa)S.weeks[sb]=wa;else delete S.weeks[sb];
@@ -360,9 +363,7 @@ function paintAt(x,y){const el=document.elementFromPoint(x,y);if(!el)return;
  if(S.mode==='days'){const dd=el.closest('[data-day]');if(!dd||done.has(dd.dataset.day))return;done.add(dd.dataset.day);S.days[dd.dataset.day]=S.brush;return refresh([dd.dataset.day])}
  const row=el.closest('.row[data-wk]');if(!row||done.has(row.dataset.wk))return;const k=row.dataset.wk;done.add(k);
  if(S.brush)S.weeks[k]=S.brush;else delete S.weeks[k];const m=parse(k);for(let i=0;i<7;i++){const d=new Date(m.getFullYear(),m.getMonth(),m.getDate()+i),dk=key(d);delete S.days[dk];if(S.brush&&S.free[mk(d)])S.days[dk]=S.brush}refresh([k])}
-grid.addEventListener('pointerdown',e=>{if(S.tool!=='paint'||e.target.closest('button'))return;painting=true;done=new Set();push();grid.setPointerCapture?.(e.pointerId);paintAt(e.clientX,e.clientY)});
-grid.addEventListener('pointermove',e=>{if(painting)paintAt(e.clientX,e.clientY)});
-for(const ev of['pointerup','pointercancel'])grid.addEventListener(ev,()=>{if(painting){painting=false;render()}});
+// Pintar: solo con toques; deslizar el dedo siempre mueve el calendario
 {const g=document.getElementById('grid');g.addEventListener('scroll',()=>{if(quiet)return;clearTimeout(scT);scT=setTimeout(onScrollEnd,140)},{passive:true})}
 addEventListener('keydown',e=>{if(!e.target.closest('input,textarea')){if(e.key==='ArrowDown'||e.key==='PageDown'){page(1);e.preventDefault()}if(e.key==='ArrowUp'||e.key==='PageUp'){page(-1);e.preventDefault()}}if((e.ctrlKey||e.metaKey)&&e.key==='z'){document.getElementById('undo').click();e.preventDefault()}});
 boot(null);startSync();
