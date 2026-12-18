@@ -357,7 +357,7 @@ const grid=document.getElementById('grid');let painting=false,done=new Set();
 function paintAt(x,y){const el=document.elementFromPoint(x,y);if(!el)return;
  if(S.mode==='days'){const dd=el.closest('[data-day]');if(!dd||done.has(dd.dataset.day))return;done.add(dd.dataset.day);S.days[dd.dataset.day]=S.brush;return render()}
  const row=el.closest('.row[data-wk]');if(!row||done.has(row.dataset.wk))return;const k=row.dataset.wk;done.add(k);
- if(S.brush)S.weeks[k]=S.brush;else delete S.weeks[k];const m=parse(k);for(let i=0;i<7;i++)delete S.days[key(new Date(m.getFullYear(),m.getMonth(),m.getDate()+i))];render()}
+ if(S.brush)S.weeks[k]=S.brush;else delete S.weeks[k];const m=parse(k);for(let i=0;i<7;i++){const d=new Date(m.getFullYear(),m.getMonth(),m.getDate()+i),dk=key(d);delete S.days[dk];if(S.brush&&S.free[mk(d)])S.days[dk]=S.brush}render()}
 grid.addEventListener('pointerdown',e=>{if(S.tool!=='paint'||e.target.closest('button'))return;painting=true;done=new Set();push();grid.setPointerCapture?.(e.pointerId);paintAt(e.clientX,e.clientY)});
 grid.addEventListener('pointermove',e=>{if(painting)paintAt(e.clientX,e.clientY)});
 for(const ev of['pointerup','pointercancel'])grid.addEventListener(ev,()=>painting=false);
