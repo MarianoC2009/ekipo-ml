@@ -264,7 +264,7 @@ addEventListener('resize',()=>render());
 function render(){S.year=Math.floor(S.a/12);
  const main=document.getElementById('main');
  main.className='v-'+S.view+(S.mode==='days'?' mode-days':'')+' '+S.tool;document.getElementById('dock').hidden=S.tool!=='paint';document.querySelectorAll('#tools button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===S.tool||(b.id==='emptyb'&&S.tool==='freey')));const eb=document.getElementById('emptyb');eb.innerHTML=S.tool==='freey'?'Vaciar año ⇄':S.tool==='freem'?'Vaciar mes ⇄':'Vaciar';
- {const lay=fit(),n=+S.view,c=lay.c;S.a-=((S.a%c)+c)%c;const span=Math.max(24,n*3);B=S.a-span;B-=((B%c)+c)%c;
+ {const lay=fit(),n=+S.view,c=lay.c;S.a-=((S.a%c)+c)%c;const span=Math.max(12,n*2);B=S.a-span;B-=((B%c)+c)%c;
   let h='';for(let a=B;a<S.a+span+n;a++)h+=monthHTML(Math.floor(a/12),((a%12)+12)%12);document.getElementById('grid').innerHTML=h;goTo()}
  document.getElementById('yrlbl').textContent=label();
  document.querySelectorAll('#views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.view));
@@ -354,13 +354,15 @@ note.addEventListener('input',()=>{if(curM==='swap'){const sw=S.swaps[curK];if(s
  if(note.value.trim())S.notes[curK]=note.value;else delete S.notes[curK];save();const el=document.querySelector(`[data-day="${curK}"]`);el&&el.classList.toggle('has-note',!!S.notes[curK])});
 // pintar arrastrando el dedo o el lápiz
 const grid=document.getElementById('grid');let painting=false,done=new Set();
+function refresh(ks){const ms=new Set();for(const k of ks){const d=parse(k);for(let i=0;i<7;i++)ms.add(mk(new Date(d.getFullYear(),d.getMonth(),d.getDate()+i)))}
+ for(const f of ms){const el=document.querySelector(`#grid [data-mon="${f}"]`);if(el)el.outerHTML=monthHTML(+f.slice(0,4),+f.slice(5)-1)}}
 function paintAt(x,y){const el=document.elementFromPoint(x,y);if(!el)return;
- if(S.mode==='days'){const dd=el.closest('[data-day]');if(!dd||done.has(dd.dataset.day))return;done.add(dd.dataset.day);S.days[dd.dataset.day]=S.brush;return render()}
+ if(S.mode==='days'){const dd=el.closest('[data-day]');if(!dd||done.has(dd.dataset.day))return;done.add(dd.dataset.day);S.days[dd.dataset.day]=S.brush;return refresh([dd.dataset.day])}
  const row=el.closest('.row[data-wk]');if(!row||done.has(row.dataset.wk))return;const k=row.dataset.wk;done.add(k);
- if(S.brush)S.weeks[k]=S.brush;else delete S.weeks[k];const m=parse(k);for(let i=0;i<7;i++){const d=new Date(m.getFullYear(),m.getMonth(),m.getDate()+i),dk=key(d);delete S.days[dk];if(S.brush&&S.free[mk(d)])S.days[dk]=S.brush}render()}
+ if(S.brush)S.weeks[k]=S.brush;else delete S.weeks[k];const m=parse(k);for(let i=0;i<7;i++){const d=new Date(m.getFullYear(),m.getMonth(),m.getDate()+i),dk=key(d);delete S.days[dk];if(S.brush&&S.free[mk(d)])S.days[dk]=S.brush}refresh([k])}
 grid.addEventListener('pointerdown',e=>{if(S.tool!=='paint'||e.target.closest('button'))return;painting=true;done=new Set();push();grid.setPointerCapture?.(e.pointerId);paintAt(e.clientX,e.clientY)});
 grid.addEventListener('pointermove',e=>{if(painting)paintAt(e.clientX,e.clientY)});
-for(const ev of['pointerup','pointercancel'])grid.addEventListener(ev,()=>painting=false);
+for(const ev of['pointerup','pointercancel'])grid.addEventListener(ev,()=>{if(painting){painting=false;render()}});
 {const g=document.getElementById('grid');g.addEventListener('scroll',()=>{if(quiet)return;clearTimeout(scT);scT=setTimeout(onScrollEnd,140)},{passive:true})}
 addEventListener('keydown',e=>{if(!e.target.closest('input,textarea')){if(e.key==='ArrowDown'||e.key==='PageDown'){page(1);e.preventDefault()}if(e.key==='ArrowUp'||e.key==='PageUp'){page(-1);e.preventDefault()}}if((e.ctrlKey||e.metaKey)&&e.key==='z'){document.getElementById('undo').click();e.preventDefault()}});
 boot(null);startSync();
