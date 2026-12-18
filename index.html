@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>Ekipo ML</title>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -65,7 +65,7 @@ main{padding:18px 16px 40px}
 #sheet .in2{max-width:640px;margin:0 auto}
 #sheet h3{margin:0 0 4px;font-size:22px;font-weight:900}
 #who{margin:0 0 10px;font-weight:800}
-textarea{width:100%;min-height:110px;font:16px/1.4 inherit;font-family:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:10px}
+textarea{width:100%;min-height:110px;font-size:16px;line-height:1.4;font-family:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:10px}
 @media(prefers-reduced-motion:reduce){#sheet{transition:none}}
 .swap .row[data-wk]{cursor:pointer}
 .row.sel{outline:3px dashed var(--ink);outline-offset:3px;border-radius:12px}
@@ -81,7 +81,7 @@ textarea{width:100%;min-height:110px;font:16px/1.4 inherit;font-family:inherit;c
 #evbox h4{margin:0 0 6px;font-size:16px;font-weight:900}
 .ev-it{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:12px;padding:6px 6px 6px 12px;margin-bottom:6px;font-weight:800}
 .ev-it b{color:var(--ev)}.ev-it span{flex:1}.ev-it button{min-height:36px;font-size:13px}
-.evf{display:flex;flex-wrap:wrap;gap:8px}.evf input{font:16px inherit;font-family:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:8px 10px;min-height:44px}
+.evf{display:flex;flex-wrap:wrap;gap:8px}.evf input{font-size:16px;font-family:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:8px 10px;min-height:44px}
 .evf #evx{flex:1 1 180px}.evf #evt{width:8em}
 .d.ev::before{content:"";position:absolute;left:50%;top:50%;width:min(92%,calc(var(--rh,32px) + 2px));aspect-ratio:1;transform:translate(-50%,-50%);border:3px solid var(--ev);border-radius:50%;background:light-dark(#fff,#1f1e1d);z-index:-1}
 .d.ev{color:var(--ink)!important;font-weight:900}
@@ -137,7 +137,7 @@ main{flex:1 1 auto;min-height:0;overflow:hidden;display:flex;flex-direction:colu
 #login{position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;place-items:center;padding:24px}#login[hidden]{display:none}
 #lform{width:min(100%,360px);display:grid;gap:12px;text-align:center}#lform .lg svg{width:96px;margin:0 auto;display:block;filter:drop-shadow(0 6px 12px #0003)}
 #lform h2{margin:0;font-size:32px;font-weight:900}#lform p{margin:0;color:var(--soft);font-weight:700}
-#lpw{font:16px inherit;font-family:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px;min-height:48px}
+#lpw{font-size:16px;font-family:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px;min-height:48px}
 #lform button{background:var(--ink);color:var(--bg)}
 header{padding-top:calc(8px + env(safe-area-inset-top))}
 </style>
