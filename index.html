@@ -141,13 +141,17 @@ main{flex:1 1 auto;min-height:0;overflow:hidden;display:flex;flex-direction:colu
 #lform button{background:var(--ink);color:var(--bg)}
 header{padding-top:calc(8px + env(safe-area-inset-top))}
 #done{background:var(--ink);color:var(--bg)}
+#addbox{display:none;gap:6px}#sheet.addm #addbox{display:grid}#sheet.addm textarea,#sheet.addm #list{display:none}
+#addbox input{font-size:16px;font-family:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:8px 10px;min-height:44px;width:100%}
+#addbox .pri{background:var(--ink);color:var(--bg)}
+.plus{font-size:24px;line-height:1;background:var(--ink)!important;color:var(--bg)!important;min-width:40px}
 </style>
 </head>
 <body>
 <header><div class="wrap">
  <div class="top">
   <h1 class="brand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><rect width="512" height="512" rx="112" fill="#f7f6f4"/><path d="M0 112A112 112 0 0 1 112 0H400A112 112 0 0 1 512 112V200H0Z" fill="#4a3428"/><rect x="140" y="40" width="34" height="80" rx="17" fill="#d6cfc6"/><rect x="338" y="40" width="34" height="80" rx="17" fill="#d6cfc6"/><text x="256" y="176" text-anchor="middle" font-size="84" fill="#fff" style="font-family:Nunito,system-ui,sans-serif;font-weight:900">Ekipo ML</text><rect x="56" y="236" width="400" height="58" rx="18" fill="#1a9be8"/><rect x="56" y="318" width="400" height="58" rx="18" fill="#f47a2a"/><rect x="56" y="400" width="400" height="58" rx="18" fill="#3cc84a"/><text x="430" y="278" text-anchor="end" font-size="40" fill="#fff" style="font-family:Nunito,system-ui,sans-serif;font-weight:900">A</text><text x="430" y="360" text-anchor="end" font-size="40" fill="#fff" style="font-family:Nunito,system-ui,sans-serif;font-weight:900">N</text><text x="430" y="442" text-anchor="end" font-size="40" fill="#fff" style="font-family:Nunito,system-ui,sans-serif;font-weight:900">M</text></svg></span><span class="bt">Ekipo ML</span></h1>
-  <div class="yr"><button id="prev" aria-label="Anterior">‹</button><button id="yrlbl">2026</button><button id="next" aria-label="Siguiente">›</button><button id="today">Hoy</button></div>
+  <div class="yr"><button id="prev" aria-label="Anterior">‹</button><button id="yrlbl">2026</button><button id="next" aria-label="Siguiente">›</button><button id="today">Hoy</button><button id="addbtn" class="plus" aria-label="Añadir cita">+</button></div>
  </div>
  <div class="seg" id="views"><button data-v="12">Año</button><button data-v="6">6 meses</button><button data-v="4">4 meses</button><button data-v="2">2 meses</button><button data-v="1">1 mes</button></div>
 </div></header>
@@ -163,6 +167,7 @@ header{padding-top:calc(8px + env(safe-area-inset-top))}
  <div class="top"><h3 id="sdate"></h3><button id="close">Cerrar</button></div>
  <p id="who"></p>
  <div id="list"></div>
+ <div id="addbox"><label class="lbl" for="addd">Día</label><input type="date" id="addd"><label class="lbl" for="addt">Hora (opcional)</label><input type="time" id="addt"><label class="lbl" for="addx">Qué es</label><input id="addx" placeholder="Ej.: cita en el Hospital General"><div class="seg"><button id="addok" class="pri">Guardar cita</button><button id="addcancel">Cancelar</button></div><p id="addmsg" class="lbl"></p></div>
  <div id="evbox"><h4>Citas de este día</h4><div id="evl"></div>
   <div class="evf"><input type="time" id="evt" aria-label="Hora"><input id="evx" placeholder="Ej.: cita en el Hospital General" aria-label="Descripción de la cita"><button id="evadd">Añadir cita</button></div></div>
  <label for="note" id="nlbl" class="lbl">Motivo del cambio</label>
@@ -294,6 +299,12 @@ document.addEventListener('click',e=>{if(!e.target.closest('#more,#morebtn'))doc
  if(t.id==='today'){const n=new Date();S.a=align(n.getFullYear()*12+n.getMonth(),+S.view);return render()}
   if(t.dataset.free){push();const f=t.dataset.free,mn=MES[+f.slice(5)-1];if(S.free[f]){delete S.free[f];render();toast(mn+' vuelve a la rotación por semanas')}else{S.free[f]=true;S.mode='days';render();toast(mn+' vacío: elige a quién y pasa el dedo por los días')}return}
  if(S.tool==='view'){const sw=e.target.closest('[data-sw]');if(sw){openSwap(sw.dataset.sw);return}}
+ if(t.id==='addbtn'){curM='add';document.getElementById('sdate').textContent='Añadir cita';document.getElementById('who').textContent='';const n=new Date();document.getElementById('addd').value=n.getFullYear()+'-'+pad(n.getMonth()+1)+'-'+pad(n.getDate());document.getElementById('addt').value='';document.getElementById('addx').value='';document.getElementById('addmsg').textContent='';document.getElementById('list').innerHTML='';sheet.className='open addm';return}
+ if(t.id==='addcancel'){sheet.className='';return}
+ if(t.id==='addok'){const d=document.getElementById('addd').value,tm=document.getElementById('addt').value,tx=document.getElementById('addx').value.trim(),m=document.getElementById('addmsg');
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){m.textContent='Elige el día';return}if(!tx){m.textContent='Escribe qué es la cita';document.getElementById('addx').focus();return}
+  push();(S.events[d]??=[]).push({t:tm,x:tx});S.events[d].sort((a,b)=>(a.t||'').localeCompare(b.t||''));sheet.className='';render();
+  toast('Cita añadida: '+parse(d).toLocaleDateString('es-ES',{day:'numeric',month:'long'})+(tm?' a las '+tm:''));return}
  if(t.id==='done'){S.tool='view';render();toast('Cambios guardados');return}
  if(t.id==='morebtn'){const m=document.getElementById('more');m.hidden=!m.hidden;return}
  if(t.closest('#more'))document.getElementById('more').hidden=true;
