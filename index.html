@@ -313,7 +313,7 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
-const APPV='20261219092030';
+const APPV='20261219092906';
 async function checkUpdate(){try{const t=(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(t&&t!==APPV&&!busy()&&sessionStorage.getItem('upd')!==t){sessionStorage.setItem('upd',t);location.replace(location.pathname+'?v='+t)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});setTimeout(checkUpdate,3000);
 let todayK=key(new Date());
@@ -554,7 +554,9 @@ const rp=document.getElementById('rotp');const R={};
 function rDefaults(){const r=S.rot||{};R.order=[...RO()];R.n=r.n||1;R.u=r.u||'w';R.per='resto';R.pa=S.a;R.st='auto';R.free='skip';rPer()}
 function rPer(){if(R.pa===undefined)R.pa=S.a;const y=Math.floor(R.pa/12),m=((R.pa%12)+12)%12;if(R.per==='mes'){R.from=new Date(y,m,1);R.to=new Date(y,m+1,0)}else if(R.per==='resto'){R.from=new Date(y,m,1);R.to=new Date(y,11,31)}else if(R.per==='anio'){R.from=new Date(y,0,1);R.to=new Date(y,11,31)}}
 const fmtL=d=>d.toLocaleDateString('es-ES',{day:'numeric',month:'short',year:'numeric'});
-function rPrevOwner(){for(let i=1;i<120;i++){const c=colorOf(addD(R.from,-i));if(c)return c}return ''}
+function rEff(){if(R.u==='w'&&R.from.getDay()!==1){const w=monday(R.from),o=S.weeks[key(w)];if(o&&colorOf(R.from)===o){const nx=addD(w,7);return{from:nx,keep:o,kend:addD(nx,-1),to:rTo()}}}return{from:R.from,to:rTo()}}
+const rTo=()=>R.u==='w'&&R.to.getDay()!==0?addD(monday(R.to),6):R.to;
+function rPrevOwner(){const f=rEff().from;for(let i=1;i<120;i++){const c=colorOf(addD(f,-i));if(c)return c}return ''}
 function rStart(){if(R.st!=='auto')return R.st;const p=rPrevOwner();return p&&R.order.includes(p)?R.order[(R.order.indexOf(p)+1)%R.order.length]:R.order[0]}
 function drawRot(){
  document.getElementById('rord').innerHTML=R.order.map((k,i)=>`<div class="ro"><span class="n">${i+1}º</span><i style="background:${P[k].c}">${esc(P[k].l)}</i><span>${esc(P[k].n)}</span><button data-up="${i}" aria-label="Subir a ${esc(P[k].n)}" ${i?'':'disabled'}>↑</button><button data-dn="${i}" aria-label="Bajar a ${esc(P[k].n)}" ${i<R.order.length-1?'':'disabled'}>↓</button></div>`).join('');
@@ -568,12 +570,12 @@ function drawRot(){
  document.getElementById('rst').innerHTML=`<button data-s="auto" aria-pressed="${R.st==='auto'}">El que toca (${esc(P[sug].n)})</button>`+R.order.map(k=>`<button data-s="${k}" aria-pressed="${R.st===k}">${esc(P[k].n)}</button>`).join('');
  document.querySelectorAll('#rfree button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===R.free));
  const st=rStart(),ord=[...R.order.slice(R.order.indexOf(st)),...R.order.slice(0,R.order.indexOf(st))],du=R.u==='w'?(R.n===1?'1 semana':R.n+' semanas'):(R.n===1?'1 día':R.n+' días');
- const ok=R.to>=R.from;document.getElementById('rgo').disabled=!ok;
- document.getElementById('rsum').innerHTML=ok?`Del ${fmtL(R.from)} al ${fmtL(R.to)}, turnos de ${du}: ${ord.map(k=>esc(P[k].n)).join(' → ')} → ${esc(P[st].n)}…${R.u==='w'?'<br><small>Los turnos por semanas van de lunes a domingo.</small>':''}`:'La fecha "hasta" tiene que ser después de "desde".'}
+ const ef=rEff(),ok=R.to>=ef.from;document.getElementById('rgo').disabled=!ok;
+ document.getElementById('rsum').innerHTML=ok?`${ef.keep?`Del ${fmtL(R.from)} al ${fmtL(ef.kend)} sigue ${esc(P[ef.keep].n)}, porque su semana empezó antes.<br>`:''}Del ${fmtL(ef.from)} al ${fmtL(ef.to)}${+ef.to!==+R.to?' (hasta el domingo, para terminar la semana)':''}, turnos de ${du}: ${ord.map(k=>esc(P[k].n)).join(' → ')} → ${esc(P[st].n)}…${R.u==='w'?'<br><small>Los turnos por semanas van de lunes a domingo.</small>':''}`:'La fecha "hasta" tiene que ser después de "desde".'}
 function applyRot(){push();const st=rStart(),o=R.order,si=o.indexOf(st),skip=R.free==='skip';let idx=0;const touched=[];
  const ow=()=>o[(si+Math.floor(idx/R.n))%o.length];
  if(R.u==='d'){for(let d=new Date(R.from);d<=R.to;d=addD(d,1)){if(skip&&S.free[mk(d)])continue;S.days[key(d)]=ow();touched.push(key(monday(d)));idx++}}
- else{for(let w=monday(R.from);w<=R.to;w=addD(w,7)){const a=w<R.from?R.from:w,e=addD(w,6),b=e>R.to?R.to:e;const ds=[];for(let d=new Date(a);d<=b;d=addD(d,1))ds.push(d);
+ else{const F=rEff().from,T=rEff().to;for(let w=monday(F);w<=T;w=addD(w,7)){const a=w<F?F:w,e=addD(w,6),b=e>T?T:e;const ds=[];for(let d=new Date(a);d<=b;d=addD(d,1))ds.push(d);
   const live=ds.filter(d=>!S.free[mk(d)]);if(skip&&!live.length)continue;const who=ow(),k=key(w),full=+a===+w&&+b===+e;
   if(full){S.weeks[k]=who;const sw=S.swaps[k];if(sw){delete S.swaps[sw.o];delete S.swaps[k]}for(const d of ds){if(!skip&&S.free[mk(d)])S.days[key(d)]=who;else delete S.days[key(d)]}}
   else for(const d of (skip?live:ds))S.days[key(d)]=who;
