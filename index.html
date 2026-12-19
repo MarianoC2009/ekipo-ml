@@ -198,6 +198,9 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+const APPV='20261219080620';
+async function checkUpdate(){try{const t=(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(t&&t!==APPV&&!busy()&&sessionStorage.getItem('upd')!==t){sessionStorage.setItem('upd',t);location.replace(location.pathname+'?v='+t)}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});setTimeout(checkUpdate,3000);
 let todayK=key(new Date());
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&key(new Date())!==todayK){todayK=key(new Date());render()}});
 setInterval(()=>{if(key(new Date())!==todayK){todayK=key(new Date());render()}},60000);
@@ -296,7 +299,7 @@ function render(){S.year=Math.floor(S.a/12);
 
 document.addEventListener('click',e=>{if(!e.target.closest('#more,#morebtn'))document.getElementById('more').hidden=true;if(!e.target.closest('#wipe')&&armed){armed=false;render()}
  if(S.tool==='freem'&&!e.target.closest('header,.dock,#sheet,button')){const mo=e.target.closest('[data-mon]');if(!mo)return;const f=mo.dataset.mon,mn=MES[+f.slice(5)-1];push();
-  if(S.free[f]){delete S.free[f];const y=+f.slice(0,4),mo=+f.slice(5)-1;let m=monday(new Date(y,mo,1));if(m.getMonth()!==mo)m=addD(m,7);rotate(m,new Date(y,mo+1,0));render();toast(mn+' vuelve a la rotación, siguiendo el turno anterior')}else{S.free[f]=true;for(const k of Object.keys(S.days))if(k.startsWith(f+'-'))delete S.days[k];render();toast(mn+' vaciado. Ve a Pintar y elige Por días')}return}
+  if(S.free[f]){delete S.free[f];const y=+f.slice(0,4),mo=+f.slice(5)-1;rotate(monday(new Date(y,mo,1)),new Date(y,11,31));render();toast(mn+' vuelve a la rueda: rotación rehecha desde aquí hasta fin de año')}else{S.free[f]=true;for(const k of Object.keys(S.days))if(k.startsWith(f+'-'))delete S.days[k];render();toast(mn+' vaciado. Ve a Pintar y elige Por días')}return}
  const t=e.target.closest('button,[data-day],.row[data-wk]');if(!t)return;
  if(t.dataset.v){S.view=t.dataset.v;S.a=align(S.a,+S.view);return render()}
  if(t.dataset.m){S.mode=t.dataset.m;S.tool='paint';return render()}
