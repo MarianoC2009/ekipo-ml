@@ -297,7 +297,7 @@ main.st-lineas .mon:not(.th){background:transparent!important}
  <label class="tg"><span>Avisarme en este móvil cuando alguien cambie algo<small id="pushhint">Te llega un aviso y sale el número en el icono, aunque la app esté cerrada</small></span><input type="checkbox" id="cfpush"></label>
  <h4>Seguridad</h4>
  <div class="cl">Contraseña de la familia</div><p class="cs">Cambia para los tres. A los móviles donde ya habéis entrado no les vuelve a pedir nada; solo se pide en un móvil nuevo o tras cerrar sesión.</p>
- <div class="rin"><input type="password" id="pw1" placeholder="Nueva contraseña" autocomplete="new-password" aria-label="Nueva contraseña"><input type="password" id="pw2" placeholder="Repítela" autocomplete="new-password" aria-label="Repite la contraseña"><button id="pwok">Cambiar</button></div><p class="cs" id="pwmsg" role="status"></p>
+ <div class="rin"><input type="password" id="pw0" placeholder="Contraseña actual" autocomplete="current-password" aria-label="Contraseña actual"><input type="password" id="pw1" placeholder="Nueva contraseña" autocomplete="new-password" aria-label="Nueva contraseña"><input type="password" id="pw2" placeholder="Repítela" autocomplete="new-password" aria-label="Repite la contraseña"><button id="pwok">Cambiar</button></div><p class="cs" id="pwmsg" role="status"></p>
  <label class="tg"><span>Pedir código al abrir en este móvil<small>Un código de 4 cifras solo para este móvil, por si alguien coge tu teléfono</small></span><input type="checkbox" id="cflock"></label>
  <div class="rin" id="pinbox" hidden><input type="password" inputmode="numeric" maxlength="4" pattern="[0-9]*" id="pin1" placeholder="Código (4 cifras)" aria-label="Código de 4 cifras"><input type="password" inputmode="numeric" maxlength="4" pattern="[0-9]*" id="pin2" placeholder="Repítelo" aria-label="Repite el código"><button id="pinok">Guardar código</button></div>
  <label class="tg" id="biobox" hidden><span>Abrir con Face ID o huella<small>Si falla, siempre puedes usar el código</small><small id="biomsg" style="color:#e53935"></small></span><input type="checkbox" id="cfbio"></label>
@@ -342,7 +342,7 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
-const APPV='20261219094950';
+const APPV='20261219095659';
 async function checkUpdate(){try{const t=(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(t&&t!==APPV&&!busy()&&sessionStorage.getItem('upd')!==t){sessionStorage.setItem('upd',t);location.replace(location.pathname+'?v='+t)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});setTimeout(checkUpdate,3000);
 let todayK=key(new Date());
@@ -651,11 +651,12 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 showLock();
 function drawSec(){const on=lockOn();document.getElementById('biobox').hidden=!on||!bioOk();document.getElementById('cfbio').checked=!!localStorage.getItem('ekipo-bio');document.getElementById('cflock').checked=on||!document.getElementById('pinbox').hidden;document.getElementById('pinchg').hidden=!on}
 document.getElementById('cfg').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
- if(b.id==='pwok'){const a=document.getElementById('pw1').value,c=document.getElementById('pw2').value,m=document.getElementById('pwmsg');
+ if(b.id==='pwok'){const a0=document.getElementById('pw0').value,a=document.getElementById('pw1').value,c=document.getElementById('pw2').value,m=document.getElementById('pwmsg');
   if(a.length<6){m.textContent='Tiene que tener al menos 6 caracteres.';return}if(a!==c){m.textContent='Las dos no coinciden.';return}
-  if(!sb){m.textContent='Sin conexión. Prueba más tarde.';return}m.textContent='Cambiando…';const {error}=await sb.auth.updateUser({password:a});
+  if(!sb){m.textContent='Sin conexión. Prueba más tarde.';return}if(!a0){m.textContent='Escribe primero la contraseña actual.';return}m.textContent='Comprobando…';{const {error:e0}=await sb.auth.signInWithPassword({email:CFG.email,password:a0});if(e0){m.textContent='La contraseña actual no es correcta. No se ha cambiado nada.';return}}m.textContent='Cambiando…';
+  if(!confirm('¿Seguro que quieres cambiar la contraseña de la familia? Tendrás que decírsela a tus hermanos.')){m.textContent='';return}const {error}=await sb.auth.updateUser({password:a});
   if(error){m.textContent=/same|different/i.test(error.message)?'Es la misma que ya teníais.':'No se pudo cambiar. Prueba otra vez con conexión.';return}
-  document.getElementById('pw1').value=document.getElementById('pw2').value='';m.textContent='Contraseña cambiada. Avisa a tus hermanos de la nueva por si la necesitan en otro móvil.';return}
+  document.getElementById('pw0').value=document.getElementById('pw1').value=document.getElementById('pw2').value='';m.textContent='Contraseña cambiada. Avisa a tus hermanos de la nueva por si la necesitan en otro móvil.';return}
  if(b.id==='pinedit'){document.getElementById('pinbox').hidden=false;document.getElementById('pin1').focus();return}
  if(b.id==='pinok'){const a=document.getElementById('pin1').value,c=document.getElementById('pin2').value;
   if(!/^\d{4}$/.test(a)){toast('El código tiene que ser de 4 cifras');return}if(a!==c){toast('Los dos códigos no coinciden');return}
