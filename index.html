@@ -293,12 +293,14 @@ main.st-lineas .mon:not(.th){background:transparent!important}
  <label class="tg"><span>Contador de días de cada uno<small>En los meses que estás viendo</small></span><input type="checkbox" id="cfcount"></label>
  <h4>Rotación</h4><div class="tg"><span>Orden, duración y periodo<small>Aplicar la rueda a un mes, a un periodo o al año</small></span><button id="cfrot">Configurar</button></div>
  <h4>Tú</h4><div class="seg" data-pk="me"><button data-pv="A">Agustín</button><button data-pv="N">Natalia</button><button data-pv="M">Mariano</button></div><p class="cs">Para que en "Cambios recientes" se vea quién ha hecho cada cambio.</p>
+ <h4>Avisos</h4>
+ <label class="tg"><span>Avisarme en este móvil cuando alguien cambie algo<small id="pushhint">Te llega un aviso y sale el número en el icono, aunque la app esté cerrada</small></span><input type="checkbox" id="cfpush"></label>
  <h4>Seguridad</h4>
  <div class="cl">Contraseña de la familia</div><p class="cs">Cambia para los tres. A los móviles donde ya habéis entrado no les vuelve a pedir nada; solo se pide en un móvil nuevo o tras cerrar sesión.</p>
  <div class="rin"><input type="password" id="pw1" placeholder="Nueva contraseña" autocomplete="new-password" aria-label="Nueva contraseña"><input type="password" id="pw2" placeholder="Repítela" autocomplete="new-password" aria-label="Repite la contraseña"><button id="pwok">Cambiar</button></div><p class="cs" id="pwmsg" role="status"></p>
  <label class="tg"><span>Pedir código al abrir en este móvil<small>Un código de 4 cifras solo para este móvil, por si alguien coge tu teléfono</small></span><input type="checkbox" id="cflock"></label>
  <div class="rin" id="pinbox" hidden><input type="password" inputmode="numeric" maxlength="4" pattern="[0-9]*" id="pin1" placeholder="Código (4 cifras)" aria-label="Código de 4 cifras"><input type="password" inputmode="numeric" maxlength="4" pattern="[0-9]*" id="pin2" placeholder="Repítelo" aria-label="Repite el código"><button id="pinok">Guardar código</button></div>
- <label class="tg" id="biobox" hidden><span>Abrir con Face ID o huella<small>Si falla, siempre puedes usar el código</small></span><input type="checkbox" id="cfbio"></label>
+ <label class="tg" id="biobox" hidden><span>Abrir con Face ID o huella<small>Si falla, siempre puedes usar el código</small><small id="biomsg" style="color:#e53935"></small></span><input type="checkbox" id="cfbio"></label>
  <div class="tg" id="pinchg" hidden><span>Cambiar el código</span><button id="pinedit">Cambiar</button></div>
  <h4>Datos</h4>
  <div class="tg"><span>Imprimir o guardar en PDF<small>El año que estás viendo, en una hoja</small></span><button id="cfpdf">Imprimir</button></div>
@@ -340,7 +342,7 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
-const APPV='20261219094519';
+const APPV='20261219094950';
 async function checkUpdate(){try{const t=(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(t&&t!==APPV&&!busy()&&sessionStorage.getItem('upd')!==t){sessionStorage.setItem('upd',t);location.replace(location.pathname+'?v='+t)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});setTimeout(checkUpdate,3000);
 let todayK=key(new Date());
@@ -368,9 +370,9 @@ function applyRemote(d){if(!d||!d.weeks)return;const cur=canon(d);if(cur===lastP
 async function pull(){if(!sb)return;const {data,error}=await sb.from('estado').select('data').eq('id',1).maybeSingle();if(error){toast('Sin conexión: los cambios se guardarán al volver');return}
  if(!data){let seed=null;try{seed=JSON.parse(document.getElementById('seed').textContent)}catch(e){}const d=seed&&seed.weeks?seed:sharedOf(S);await sb.from('estado').insert({id:1,data:d});applyRemote(d)}else if(!busy())applyRemote(data.data);loaded=true}
 function schedule(){if(!loaded)return;clearTimeout(pubT);pubT=setTimeout(async()=>{
- let cur=canon(sharedOf(S));if(cur===lastPub||!sb)return;logChanges(lastPub);cur=canon(sharedOf(S));save0();drawBell();
+ let cur=canon(sharedOf(S));if(cur===lastPub||!sb)return;const newEn=logChanges(lastPub);cur=canon(sharedOf(S));save0();drawBell();
  const {error}=await sb.from('estado').upsert({id:1,data:JSON.parse(cur),updated_at:new Date().toISOString()});
- if(error){toast('No se pudo guardar. Reintentando…');schedule()}else lastPub=cur},800)}
+ if(error){toast('No se pudo guardar. Reintentando…');schedule()}else{lastPub=cur;if(newEn)notifyOthers(newEn)}},800)}
 async function startSync(){
  if(!window.supabase||!CFG.url){toast('Falta configurar la base de datos');return}
  sb=window.supabase.createClient(CFG.url,CFG.key,{auth:{persistSession:true,autoRefreshToken:true}});
@@ -628,8 +630,12 @@ rp.addEventListener('change',e=>{const x=e.target;if(x.id==='rn')R.n=Math.max(1,
 // ---- Código de este móvil ----
 const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u))),unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
 const bioOk=()=>!!(window.PublicKeyCredential&&navigator.credentials);
-async function bioCheck(){const id=localStorage.getItem('ekipo-bio');if(!id)return false;try{await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:unb64(id),transports:['internal']}],userVerification:'required',timeout:60000}});return true}catch(e){return false}}
-async function bioSetup(){try{const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'Ekipo ML'},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'Ekipo ML',displayName:'Ekipo ML'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000}});localStorage.setItem('ekipo-bio',b64(c.rawId));return true}catch(e){return false}}
+async function bioCheck(){const id=localStorage.getItem('ekipo-bio');if(!id)return false;try{await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),allowCredentials:[{type:'public-key',id:unb64(id)}],userVerification:'required',timeout:60000}});return true}catch(e){bioErr=e&&e.name||'';return false}}
+let bioErr='';function alertBio(){const m=document.getElementById('biomsg');if(m)m.textContent='No se pudo activar: '+bioErr}
+async function bioSetup(){const mk=att=>({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'Ekipo ML',id:location.hostname},user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'ekipo-ml',displayName:'Ekipo ML'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:Object.assign({userVerification:'required',residentKey:'preferred'},att?{authenticatorAttachment:'platform'}:{}),timeout:60000}});
+ try{if(window.PublicKeyCredential&&PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable&&!(await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())){bioErr='Face ID no está disponible para la app (sin código de desbloqueo o Face ID desactivado)';return false}
+  let c;try{c=await navigator.credentials.create(mk(true))}catch(e){if(e.name==='NotAllowedError')throw e;c=await navigator.credentials.create(mk(false))}
+  localStorage.setItem('ekipo-bio',b64(c.rawId));return true}catch(e){bioErr=(e&&e.name==='NotAllowedError')?'Cancelado o no permitido (NotAllowedError). Revisa que el Llavero de iCloud esté activado':(e&&(e.name+': '+e.message))||'error desconocido';return false}}
 
 const sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('ekipo:'+t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
 let pinIn='',hidAt=0;
@@ -637,7 +643,7 @@ const lockOn=()=>!!localStorage.getItem('ekipo-pin');
 function showLock(){if(!lockOn())return;pinIn='';drawDots();document.getElementById('lkbio').hidden=!localStorage.getItem('ekipo-bio');document.getElementById('lock').hidden=false}
 function drawDots(){document.querySelectorAll('#dots i').forEach((d,i)=>d.classList.toggle('on',i<pinIn.length))}
 document.getElementById('lock').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
- if(b.id==='lkbio'){if(await bioCheck())document.getElementById('lock').hidden=true;else toast('No se ha podido. Usa el código');return}
+ if(b.id==='lkbio'){if(await bioCheck())document.getElementById('lock').hidden=true;else toast('No se ha podido ('+bioErr+'). Usa el código');return}
  if(b.id==='lkforgot'){localStorage.removeItem('ekipo-pin');localStorage.removeItem('ekipo-bio');if(sb){await sb.auth.signOut()}location.reload();return}
  const k=b.dataset.k;if(!k)return;if(k==='del')pinIn=pinIn.slice(0,-1);else if(pinIn.length<4)pinIn+=k;drawDots();
  if(pinIn.length===4){if(await sha(pinIn)===localStorage.getItem('ekipo-pin')){document.getElementById('lock').hidden=true}else{const d=document.getElementById('dots');d.classList.remove('bad');void d.offsetWidth;d.classList.add('bad');pinIn='';setTimeout(drawDots,250)}}});
@@ -654,7 +660,7 @@ document.getElementById('cfg').addEventListener('click',async e=>{const b=e.targ
  if(b.id==='pinok'){const a=document.getElementById('pin1').value,c=document.getElementById('pin2').value;
   if(!/^\d{4}$/.test(a)){toast('El código tiene que ser de 4 cifras');return}if(a!==c){toast('Los dos códigos no coinciden');return}
   localStorage.setItem('ekipo-pin',await sha(a));document.getElementById('pin1').value=document.getElementById('pin2').value='';document.getElementById('pinbox').hidden=true;drawSec();toast('Código guardado. Te lo pedirá al abrir la app');return}});
-document.getElementById('cfg').addEventListener('change',async e=>{if(e.target.id==='cfbio'){if(e.target.checked){if(await bioSetup())toast('Listo: al abrir podrás usar Face ID o huella');else{e.target.checked=false;toast('Este móvil no lo ha permitido. Sigue con el código')}}else{localStorage.removeItem('ekipo-bio')}return}
+document.getElementById('cfg').addEventListener('change',async e=>{if(e.target.id==='cfbio'){if(e.target.checked){if(await bioSetup())toast('Listo: al abrir podrás usar Face ID o huella');else{e.target.checked=false;alertBio()}}else{localStorage.removeItem('ekipo-bio')}return}
  if(e.target.id!=='cflock')return;
  if(e.target.checked){document.getElementById('pinbox').hidden=false;document.getElementById('pin1').focus()}else{localStorage.removeItem('ekipo-pin');localStorage.removeItem('ekipo-bio');document.getElementById('pinbox').hidden=true;toast('Ya no pedirá código en este móvil')}drawSec()});
 document.getElementById('cfgbtn').addEventListener('click',()=>{document.getElementById('pinbox').hidden=true;drawSec()});
@@ -677,9 +683,9 @@ function diffLines(a,b){const L=[],ks=[];
  if(canon(a.rot||{})!==canon(b.rot||{}))L.push('Orden o duración de la rotación cambiados');
  return{L,ks}}
 function logChanges(prevStr){let a={};try{a=JSON.parse(prevStr||'{}')}catch(e){}const {L,ks}=diffLines(a,sharedOf(S));if(!L.length)return;
- S.log=Array.isArray(S.log)?S.log:[];S.log.unshift({t:Date.now(),by:PF.me||'',x:L.slice(0,12),k:ks[0]||''});S.log=S.log.slice(0,150)}
+ S.log=Array.isArray(S.log)?S.log:[];const en={t:Date.now(),by:PF.me||'',x:L.slice(0,12),k:ks[0]||''};S.log.unshift(en);S.log=S.log.slice(0,150);return en}
 const unread=()=>(Array.isArray(S.log)?S.log:[]).filter(e=>e.t>(PF.seen||0)&&e.by!==PF.me).length;
-function drawBell(){const n=S?unread():0,el=document.getElementById('bellN');el.hidden=!n;el.textContent=n>9?'9+':n;try{if('setAppBadge' in navigator){n?navigator.setAppBadge(n):navigator.clearAppBadge()}}catch(e){}}
+function drawBell(){const n=S?unread():0,el=document.getElementById('bellN');el.hidden=!n;el.textContent=n>9?'9+':n;try{if('setAppBadge' in navigator){n?navigator.setAppBadge(n):navigator.clearAppBadge()}}catch(e){}syncBadge(n)}
 const ago=t=>{const m=Math.round((Date.now()-t)/60000);if(m<1)return 'ahora mismo';if(m<60)return 'hace '+m+' min';const h=Math.round(m/60);if(h<24)return 'hace '+h+' h';const d=new Date(t);return d.toLocaleDateString('es-ES',{day:'numeric',month:'short'})+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
 function openLog(){const l=Array.isArray(S.log)?S.log:[],seen=PF.seen||0;
  document.getElementById('logl').innerHTML=l.length?l.slice(0,60).map((e,i)=>`<button class="lg-it${e.t>seen&&e.by!==PF.me?' new':''}" data-lg="${i}"><i style="background:${e.by?P[e.by].c:'var(--soft)'}">${e.by?esc(P[e.by].l):'?'}</i><small>${e.by?esc(P[e.by].n):'Alguien'} · ${ago(e.t)}</small><span>${e.x.map(esc).join('<br>')}</span></button>`).join(''):'<p class="cs">Todavía no hay cambios. Aquí verás lo que vaya cambiando cada uno.</p>';
@@ -689,6 +695,22 @@ document.getElementById('logclose').addEventListener('click',()=>document.getEle
 document.getElementById('logl').addEventListener('click',e=>{const b=e.target.closest('[data-lg]');if(!b)return;const en=S.log[+b.dataset.lg];if(en&&en.k){const d=parse(en.k);S.a=align(d.getFullYear()*12+d.getMonth(),+S.view);document.getElementById('logp').classList.remove('open');render()}});
 function askWho(){if(PF.me)return;document.getElementById('whob').innerHTML=ORDER.map(k=>`<button data-me="${k}" style="background:${P[k].c}">${esc(P[k].n)}</button>`).join('');document.getElementById('whoami').hidden=false}
 document.getElementById('whob').addEventListener('click',e=>{const b=e.target.closest('[data-me]');if(!b)return;PF.me=b.dataset.me;PF.seen=Date.now();savePF();document.getElementById('whoami').hidden=true;drawBell()});
+
+// ---- Avisos (push) ----
+const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent),standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+let swReg=null;if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(r=>swReg=r).catch(()=>{});
+const b64u=t=>{const p='='.repeat((4-t.length%4)%4),b=atob((t+p).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+async function fn(body){if(!sb)throw new Error('sin conexión');const {data,error}=await sb.functions.invoke('avisos',{body});if(error)throw error;return data}
+async function pushOn(){if(!('serviceWorker' in navigator)||!('PushManager' in window)){toast(isIOS&&!standalone?'Primero añade la app a la pantalla de inicio y ábrela desde el icono':'Este móvil no permite avisos');return false}
+ const perm=await Notification.requestPermission();if(perm!=='granted'){toast('Sin permiso para avisos. Actívalo en los ajustes del móvil');return false}
+ try{const reg=swReg||await navigator.serviceWorker.ready;const {key}=await fn({action:'key'});
+  const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(key)});await fn({action:'sub',sub:sub.toJSON(),who:PF.me||''});
+  PF.push=true;PF.ep=sub.endpoint;savePF();toast('Avisos activados en este móvil');return true}catch(e){toast('No se pudieron activar los avisos todavía');return false}}
+async function pushOff(){try{const reg=swReg||await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();if(sub){await fn({action:'unsub',endpoint:sub.endpoint}).catch(()=>{});await sub.unsubscribe()}}catch(e){}PF.push=false;PF.ep='';savePF();toast('Avisos desactivados en este móvil')}
+function notifyOthers(en){if(!sb||!en)return;const who=en.by?P[en.by].n:'Alguien';fn({action:'send',title:`${who} ha cambiado Ekipo ML`,body:en.x.slice(0,3).join('\n')+(en.x.length>3?'\n…':''),by:en.by||'',except:PF.ep||'',k:en.k||''}).catch(()=>{})}
+async function syncBadge(n){try{const reg=swReg||(navigator.serviceWorker&&await navigator.serviceWorker.getRegistration());if(!reg)return;const c=await caches.open('ekipo-badge');await c.put(reg.scope+'__badge',new Response(String(n)))}catch(e){}}
+document.getElementById('cfg').addEventListener('change',async e=>{if(e.target.id!=='cfpush')return;e.target.disabled=true;const ok=e.target.checked?await pushOn():(await pushOff(),false);e.target.checked=!!PF.push&&ok!==false&&e.target.checked;e.target.disabled=false});
+document.getElementById('cfgbtn').addEventListener('click',()=>{document.getElementById('cfpush').checked=!!PF.push;document.getElementById('pushhint').textContent=isIOS&&!standalone?'En iPhone, primero añade la app a la pantalla de inicio y ábrela desde el icono':'Te llega un aviso y sale el número en el icono, aunque la app esté cerrada'});
 function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('on'),2600)}
 function drawEv(){const l=S.events[curK]||[];document.getElementById('evl').innerHTML=l.length?l.map((x,i)=>`<div class="ev-it"><b>${esc(x.t||'—')}</b><span>${esc(x.x)}</span><div class="evb">${dl?`<button data-ics="${i}">Al calendario del móvil</button>`:''}<button data-evdel="${i}">Quitar</button></div></div>`).join(''):'<small>No hay citas este día.</small>'}
 function openCitas(){curM='list';const now=todayK,ks=Object.keys(S.events).filter(k=>k>=now&&S.events[k].length).sort();
