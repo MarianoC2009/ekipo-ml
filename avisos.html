@@ -2,12 +2,24 @@
 <style>body{margin:0;font:17px/1.45 system-ui,sans-serif;background:#e9e7e4;color:#4a3428;padding:16px}main{max-width:640px;margin:0 auto}h1{font-size:26px;margin:0 0 6px}section{background:#f7f6f4;border-radius:16px;padding:14px 16px;margin:14px 0}h2{margin:0 0 6px;font-size:19px}
 ol{padding-left:20px;margin:6px 0}li{margin:4px 0}a.btn,button{display:block;width:100%;text-align:center;font:inherit;font-weight:800;border:0;border-radius:12px;min-height:50px;margin:8px 0;background:#4a3428;color:#fff;text-decoration:none;line-height:50px;cursor:pointer}button.c{background:#3cc84a}code{background:#e9e7e4;padding:1px 6px;border-radius:6px}textarea{position:absolute;left:-9999px}</style></head><body><main>
 <h1>Activar avisos de Ekipo ML</h1><p>Dos pasos en Supabase, una sola vez. Ve volviendo a esta página entre paso y paso.</p>
+<section><h2>Paso 0 · La tabla de los turnos</h2><button class="c" data-c="est">1. Copiar el código de la tabla de turnos</button><a class="btn" href="https://supabase.com/dashboard/project/gvtfeklgfnbabjgapvov/sql/new" target="_blank">2. Abrir el editor SQL de Supabase</a><ol><li>Borra lo que haya en el recuadro, pega y pulsa <b>Run</b>.</li><li>Luego abre Ekipo ML <b>en tu iPhone primero</b>: subirá tus turnos.</li></ol></section>
 <section><h2>Paso 1 · Las tablas</h2><button class="c" data-c="sql">1. Copiar el código de las tablas</button><a class="btn" href="https://supabase.com/dashboard/project/gvtfeklgfnbabjgapvov/sql/new" target="_blank">2. Abrir el editor SQL de Supabase</a>
 <ol><li>Mantén pulsado dentro del recuadro grande y elige <b>Pegar</b>.</li><li>Pulsa el botón verde <b>Run</b>.</li><li>Debe salir “Success”.</li></ol></section>
 <section><h2>Paso 2 · La función</h2><button class="c" data-c="fn">1. Copiar el código de la función</button><a class="btn" href="https://supabase.com/dashboard/project/gvtfeklgfnbabjgapvov/functions" target="_blank">2. Abrir Edge Functions</a>
 <ol><li>Pulsa <b>Deploy a new function</b> → <b>Via Editor</b>.</li><li>Nombre de la función: <code>avisos</code></li><li>Borra el código de ejemplo (mantén pulsado → Seleccionar todo → borrar) y pega el copiado.</li><li>Pulsa <b>Deploy function</b>.</li></ol></section>
 <section><h2>Paso 3 · En tu móvil</h2><p>Abre Ekipo ML desde el icono → toca el logo → Avisos → activa el interruptor y acepta el permiso.</p></section>
-<textarea id="sql">-- Ekipo ML · tablas para los avisos. Pegar en Supabase → SQL Editor → Run.
+<textarea id="est">-- Ekipo ML: tabla con el estado compartido del calendario (una sola fila)
+create table if not exists public.estado (
+  id int primary key,
+  data jsonb not null,
+  updated_at timestamptz not null default now()
+);
+alter table public.estado enable row level security;
+create policy &quot;familia lee&quot; on public.estado for select to authenticated using (true);
+create policy &quot;familia crea&quot; on public.estado for insert to authenticated with check (id = 1);
+create policy &quot;familia actualiza&quot; on public.estado for update to authenticated using (id = 1) with check (id = 1);
+alter publication supabase_realtime add table public.estado;
+</textarea><textarea id="sql">-- Ekipo ML · tablas para los avisos. Pegar en Supabase → SQL Editor → Run.
 create table if not exists public.push_keys (id int primary key, pub text not null, priv text not null);
 create table if not exists public.push_subs (endpoint text primary key, sub jsonb not null, who text, created_at timestamptz default now());
 alter table public.push_keys enable row level security;
