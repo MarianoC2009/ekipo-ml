@@ -233,13 +233,20 @@ main.st-lineas .mon:not(.th){background:transparent!important}
 .lnk{background:none!important;margin-top:18px;color:var(--soft);text-decoration:underline}
 #cfg input[type=password]{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:2px solid color-mix(in srgb,var(--line) 40%,transparent);border-radius:10px;padding:8px 10px;min-height:42px;flex:1 1 9em}
 @media(prefers-reduced-motion:reduce){#dots.bad{animation:none}}
+#bell{position:relative;min-width:38px;padding:0 6px!important;font-size:17px}#bellN{position:absolute;top:-4px;right:-4px;min-width:19px;height:19px;border-radius:10px;background:#e53935;color:#fff;font-size:11px;font-weight:900;display:grid;place-items:center;padding:0 4px}#bellN[hidden]{display:none}
+#logp{position:fixed;left:0;right:0;bottom:0;z-index:11;background:var(--card);border-radius:20px 20px 0 0;box-shadow:0 -10px 40px #0005;padding:16px 16px calc(16px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .25s;max-height:85dvh;overflow-y:auto}#logp.open{transform:none}#logp .in2{max-width:640px;margin:0 auto}#logp .top{flex-wrap:nowrap}#logp h3{margin:0;font-size:22px;font-weight:900}#logp button{background:var(--bg)}
+.lg-it{display:grid;grid-template-columns:30px minmax(0,1fr);gap:4px 10px;width:100%;text-align:start;padding:10px 12px!important;margin-top:8px;align-items:start;min-height:0}
+.lg-it i{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:900;font-size:14px;grid-row:span 2}
+.lg-it small{color:var(--soft);font-weight:700}.lg-it span{font-weight:700;line-height:1.35;overflow-wrap:anywhere}.lg-it.new{box-shadow:inset 4px 0 0 #e53935}
+#whoami{position:fixed;inset:0;z-index:29;background:var(--bg);display:grid;place-items:center;padding:24px}#whoami[hidden]{display:none}#whob{display:grid;gap:10px}#whob button{min-height:56px;font-size:20px;color:#fff}
+@media(max-width:430px){.yr button{padding:0 7px!important}#yrlbl{font-size:15px}#bell{font-size:15px}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
  <div class="top">
   <h1 class="brand"><button class="logo" id="cfgbtn" aria-label="Configuración"><svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><rect width="512" height="512" rx="112" fill="#f7f6f4"/><path d="M0 112A112 112 0 0 1 112 0H400A112 112 0 0 1 512 112V200H0Z" fill="#4a3428"/><rect x="140" y="40" width="34" height="80" rx="17" fill="#d6cfc6"/><rect x="338" y="40" width="34" height="80" rx="17" fill="#d6cfc6"/><text x="256" y="176" text-anchor="middle" font-size="84" fill="#fff" style="font-family:Nunito,system-ui,sans-serif;font-weight:900">Ekipo ML</text><rect x="56" y="236" width="400" height="58" rx="18" fill="#1a9be8"/><rect x="56" y="318" width="400" height="58" rx="18" fill="#f47a2a"/><rect x="56" y="400" width="400" height="58" rx="18" fill="#3cc84a"/><text x="430" y="278" text-anchor="end" font-size="40" fill="#fff" style="font-family:Nunito,system-ui,sans-serif;font-weight:900">A</text><text x="430" y="360" text-anchor="end" font-size="40" fill="#fff" style="font-family:Nunito,system-ui,sans-serif;font-weight:900">N</text><text x="430" y="442" text-anchor="end" font-size="40" fill="#fff" style="font-family:Nunito,system-ui,sans-serif;font-weight:900">M</text></svg></button><span class="bt">Ekipo ML</span></h1>
-  <div class="yr"><button id="prev" aria-label="Anterior">‹</button><button id="yrlbl">2026</button><button id="next" aria-label="Siguiente">›</button><button id="today">Hoy</button><button id="addbtn" class="plus" aria-label="Añadir cita">+</button></div>
+  <div class="yr"><button id="prev" aria-label="Anterior">‹</button><button id="yrlbl">2026</button><button id="next" aria-label="Siguiente">›</button><button id="today">Hoy</button><button id="bell" aria-label="Cambios recientes">🔔<span id="bellN" hidden></span></button><button id="addbtn" class="plus" aria-label="Añadir cita">+</button></div>
  </div>
  <div class="seg" id="views"><button data-v="12">Año</button><button data-v="6">6 meses</button><button data-v="4">4 meses</button><button data-v="2">2 meses</button><button data-v="1">1 mes</button></div>
 </div></header>
@@ -285,6 +292,7 @@ main.st-lineas .mon:not(.th){background:transparent!important}
  <label class="tg"><span>Números de semana<small>A la izquierda de cada semana</small></span><input type="checkbox" id="cfwn"></label>
  <label class="tg"><span>Contador de días de cada uno<small>En los meses que estás viendo</small></span><input type="checkbox" id="cfcount"></label>
  <h4>Rotación</h4><div class="tg"><span>Orden, duración y periodo<small>Aplicar la rueda a un mes, a un periodo o al año</small></span><button id="cfrot">Configurar</button></div>
+ <h4>Tú</h4><div class="seg" data-pk="me"><button data-pv="A">Agustín</button><button data-pv="N">Natalia</button><button data-pv="M">Mariano</button></div><p class="cs">Para que en "Cambios recientes" se vea quién ha hecho cada cambio.</p>
  <h4>Seguridad</h4>
  <div class="cl">Contraseña de la familia</div><p class="cs">Cambia para los tres. A los móviles donde ya habéis entrado no les vuelve a pedir nada; solo se pide en un móvil nuevo o tras cerrar sesión.</p>
  <div class="rin"><input type="password" id="pw1" placeholder="Nueva contraseña" autocomplete="new-password" aria-label="Nueva contraseña"><input type="password" id="pw2" placeholder="Repítela" autocomplete="new-password" aria-label="Repite la contraseña"><button id="pwok">Cambiar</button></div><p class="cs" id="pwmsg" role="status"></p>
@@ -314,6 +322,8 @@ main.st-lineas .mon:not(.th){background:transparent!important}
  <p class="cs" style="margin-top:8px">El orden y la duración se guardan para los tres. Si te equivocas, Más → Deshacer.</p>
 </div></div>
 <div id="lock" hidden><div class="lk"><h2>Ekipo ML</h2><p>Escribe tu código</p><div id="dots"><i></i><i></i><i></i><i></i></div><div class="kp"><button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><span></span><button data-k="0">0</button><button data-k="del" aria-label="Borrar">⌫</button></div><button id="lkbio" hidden style="margin-top:16px;width:100%">Abrir con Face ID o huella</button><button id="lkforgot" class="lnk">He olvidado el código</button></div></div>
+<div id="logp" role="dialog" aria-label="Cambios recientes"><div class="in2"><div class="top"><h3>Cambios recientes</h3><button id="logclose">Cerrar</button></div><div id="logl"></div></div></div>
+<div id="whoami" hidden><div class="lk"><h2>¿Quién eres?</h2><p>Así tus hermanos sabrán quién ha hecho cada cambio. Solo se pregunta una vez en este móvil.</p><div id="whob"></div></div></div>
 <div id="print" aria-hidden="true"></div>
 <div id="toast" role="status"></div>
 <div id="login" hidden><form id="lform"><div class="lg"><svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><rect width="512" height="512" rx="112" fill="#f7f6f4"/><path d="M0 112A112 112 0 0 1 112 0H400A112 112 0 0 1 512 112V200H0Z" fill="#4a3428"/><rect x="140" y="40" width="34" height="80" rx="17" fill="#d6cfc6"/><rect x="338" y="40" width="34" height="80" rx="17" fill="#d6cfc6"/><text x="256" y="176" text-anchor="middle" font-size="84" fill="#fff" style="font-family:Nunito,system-ui,sans-serif;font-weight:900">Ekipo ML</text><rect x="56" y="236" width="400" height="58" rx="18" fill="#1a9be8"/><rect x="56" y="318" width="400" height="58" rx="18" fill="#f47a2a"/><rect x="56" y="400" width="400" height="58" rx="18" fill="#3cc84a"/><text x="430" y="278" text-anchor="end" font-size="40" fill="#fff" style="font-family:Nunito,system-ui,sans-serif;font-weight:900">A</text><text x="430" y="360" text-anchor="end" font-size="40" fill="#fff" style="font-family:Nunito,system-ui,sans-serif;font-weight:900">N</text><text x="430" y="442" text-anchor="end" font-size="40" fill="#fff" style="font-family:Nunito,system-ui,sans-serif;font-weight:900">M</text></svg></div><h2>Ekipo ML</h2><p>Escribe la contraseña de la familia para ver y editar el calendario.</p>
@@ -330,7 +340,7 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
-const APPV='20261219093930';
+const APPV='20261219094519';
 async function checkUpdate(){try{const t=(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(t&&t!==APPV&&!busy()&&sessionStorage.getItem('upd')!==t){sessionStorage.setItem('upd',t);location.replace(location.pathname+'?v='+t)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});setTimeout(checkUpdate,3000);
 let todayK=key(new Date());
@@ -347,18 +357,18 @@ const boot=data=>{
  if(S.a===undefined){const v=+S.view;S.a=S.year*12+(v===12?0:v===6?(S.half||0)*6:Math.min(S.off||0,12-v))}S.a=align(S.a,+S.view);S.notes??={};S.events??={};S.free??={};S.swaps??={};if(!S.v3){for(const k of Object.keys(S.days))if(S.free[k.slice(0,7)])delete S.days[k];S.v3=1}S.tool='view';if(PF.view!=='last')S.view=PF.view;if(PF.start==='hoy'){const n=new Date();S.a=n.getFullYear()*12+n.getMonth()}S.a=align(S.a,+S.view);S.people??={};
  lastPub=canon(sharedOf(S));S.hist=[];render();
 };
-const SH=['weeks','days','free','swaps','notes','events','people','rot'];
+const SH=['weeks','days','free','swaps','notes','events','people','rot','log'];
 const sharedOf=o=>Object.fromEntries(SH.map(f=>[f,o[f]||{}]));
 const dl={save:({filename,data})=>{const u=URL.createObjectURL(data),a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return Promise.resolve()}};
 let lastPub='',pubT=0,sb=null,loaded=false;
 const CFG=window.EKIPO||{};
 const canon=o=>JSON.stringify(o,(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(x=>[x,v[x]])):v);
 const busy=()=>painting||document.getElementById('sheet').classList.contains('open');
-function applyRemote(d){if(!d||!d.weeks)return;const cur=canon(d);if(cur===lastPub)return;for(const f of SH)S[f]=d[f]||{};lastPub=cur;S.hist=[];render()}
+function applyRemote(d){if(!d||!d.weeks)return;const cur=canon(d);if(cur===lastPub)return;const oldTop=(Array.isArray(S.log)&&S.log[0]||{}).t||0;setTimeout(()=>{const e=(Array.isArray(S.log)&&S.log[0])||null;if(e&&e.t>oldTop&&e.by!==PF.me&&loaded)toast(`${e.by?P[e.by].n:'Alguien'}: ${e.x[0]}`);drawBell()},50);for(const f of SH)S[f]=d[f]||{};lastPub=cur;S.hist=[];render()}
 async function pull(){if(!sb)return;const {data,error}=await sb.from('estado').select('data').eq('id',1).maybeSingle();if(error){toast('Sin conexión: los cambios se guardarán al volver');return}
  if(!data){let seed=null;try{seed=JSON.parse(document.getElementById('seed').textContent)}catch(e){}const d=seed&&seed.weeks?seed:sharedOf(S);await sb.from('estado').insert({id:1,data:d});applyRemote(d)}else if(!busy())applyRemote(data.data);loaded=true}
 function schedule(){if(!loaded)return;clearTimeout(pubT);pubT=setTimeout(async()=>{
- const cur=canon(sharedOf(S));if(cur===lastPub||!sb)return;
+ let cur=canon(sharedOf(S));if(cur===lastPub||!sb)return;logChanges(lastPub);cur=canon(sharedOf(S));save0();drawBell();
  const {error}=await sb.from('estado').upsert({id:1,data:JSON.parse(cur),updated_at:new Date().toISOString()});
  if(error){toast('No se pudo guardar. Reintentando…');schedule()}else lastPub=cur},800)}
 async function startSync(){
@@ -367,11 +377,12 @@ async function startSync(){
  const {data:{session}}=await sb.auth.getSession();
  if(!session){document.getElementById('login').hidden=false;return}
  await afterLogin()}
-async function afterLogin(){document.getElementById('login').hidden=true;await pull();
+async function afterLogin(){document.getElementById('login').hidden=true;await pull();askWho();drawBell();
  sb.channel('estado').on('postgres_changes',{event:'*',schema:'public',table:'estado'},p=>{if(p.new&&p.new.data&&!busy())applyRemote(p.new.data)}).subscribe();
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')pull()})}
 document.getElementById('lform').addEventListener('submit',async e=>{e.preventDefault();const pw=document.getElementById('lpw').value,msg=document.getElementById('lmsg');msg.textContent='Entrando…';
  const {error}=await sb.auth.signInWithPassword({email:CFG.email,password:pw});if(error){msg.textContent='Contraseña incorrecta. Prueba otra vez.';return}msg.textContent='';await afterLogin()});
+const save0=()=>{const {hist,...s}=S;try{localStorage.setItem('turnos-v1',JSON.stringify(s))}catch(e){}};
 const save=()=>{const {hist,...s}=S;try{localStorage.setItem('turnos-v1',JSON.stringify(s))}catch(e){}schedule()};
 
 const mk=d=>d.getFullYear()+'-'+pad(d.getMonth()+1);
@@ -397,7 +408,7 @@ function monthHTML(y,m){
 
 const align=(a,n)=>n===12?a-a%12:a;
 function months(){const n=+S.view;return [...Array(n)].map((_,i)=>[Math.floor((S.a+i)/12),(S.a+i)%12])}
-function label(){const n=+S.view,ms=months(),[y0,m0]=ms[0],[y1,m1]=ms.at(-1);if(n===12)return ''+y0;if(n===1)return MES[m0]+' '+y0;return `${MES[m0].slice(0,3)}${y0!==y1?' '+y0:''} – ${MES[m1].slice(0,3)} ${y1}`}
+function label(){const n=+S.view,ms=months(),[y0,m0]=ms[0],[y1,m1]=ms.at(-1);if(n===12)return ''+y0;if(n===1)return MES[m0]+' '+y0;return y0!==y1?`${MES[m0].slice(0,3)} ${String(y0).slice(2)} – ${MES[m1].slice(0,3)} ${String(y1).slice(2)}`:`${MES[m0].slice(0,3)} – ${MES[m1].slice(0,3)} ${y1}`}
 let Lay=null,B=0,scT=0,quiet=false;
 function fit(){const g=document.getElementById('grid'),n=+S.view,gap=n>=6?8:14,tabs=document.getElementById('tools'),dock=document.getElementById('dock');
  const H=Math.max(160,document.getElementById('main').getBoundingClientRect().bottom-g.getBoundingClientRect().top-6),W=g.clientWidth;
@@ -421,7 +432,7 @@ function render(){S.year=Math.floor(S.a/12);
  {const lay=fit(),n=+S.view,c=lay.c;if(n===12)S.a-=((S.a%c)+c)%c;const span=Math.max(12,n*2);B=S.a-span;
   let h='';for(let a=B;a<S.a+span+n;a++)h+=monthHTML(Math.floor(a/12),((a%12)+12)%12);document.getElementById('grid').innerHTML=h;goTo()}
  document.getElementById('yrlbl').textContent=label();
- document.querySelectorAll('#views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.view));
+ document.querySelectorAll('#views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.view));drawBell();
  document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));
  document.getElementById('brush').innerHTML='<span class="lbl">Pincel</span>'+[...ORDER,''].map(k=>`<button data-b="${k}" aria-pressed="${S.brush===k}"><span class="dot" style="background:${k?P[k].c:'var(--E)'}">${k?P[k].l:'✕'}</span>${k?P[k].n:'Borrar'}</button>`).join('');
  // resumen de días del año
@@ -647,6 +658,37 @@ document.getElementById('cfg').addEventListener('change',async e=>{if(e.target.i
  if(e.target.id!=='cflock')return;
  if(e.target.checked){document.getElementById('pinbox').hidden=false;document.getElementById('pin1').focus()}else{localStorage.removeItem('ekipo-pin');localStorage.removeItem('ekipo-bio');document.getElementById('pinbox').hidden=true;toast('Ya no pedirá código en este móvil')}drawSec()});
 document.getElementById('cfgbtn').addEventListener('click',()=>{document.getElementById('pinbox').hidden=true;drawSec()});
+
+// ---- Registro de cambios ----
+const fd=k=>{const d=parse(k);return d.getDate()+' '+MES[d.getMonth()].slice(0,3).toLowerCase()};
+const nm=k=>k?P[k].n:'nadie';
+function diffLines(a,b){const L=[],ks=[];
+ const wk=[...new Set([...Object.keys(a.weeks||{}),...Object.keys(b.weeks||{})])].filter(k=>(a.weeks||{})[k]!==(b.weeks||{})[k]).sort();
+ if(wk.length>4){L.push(`Rotación cambiada: ${wk.length} semanas, del ${fd(wk[0])} al ${fd(wk.at(-1))}`);ks.push(wk[0])}else wk.forEach(k=>{L.push(`Semana del ${fd(k)}: ${nm((b.weeks||{})[k])}${(a.weeks||{})[k]?' (antes '+nm(a.weeks[k])+')':''}`);ks.push(k)});
+ const dy=[...new Set([...Object.keys(a.days||{}),...Object.keys(b.days||{})])].filter(k=>(a.days||{})[k]!==(b.days||{})[k]).sort();
+ if(dy.length){const by={};dy.forEach(k=>{const v=(b.days||{})[k];(by[v===undefined?'·':v]??=[]).push(k)});for(const[v,arr]of Object.entries(by)){const r=arr.length===1?`el ${fd(arr[0])}`:`${arr.length} días, del ${fd(arr[0])} al ${fd(arr.at(-1))}`;L.push(v==='·'?`Días devueltos a la rotación: ${r}`:v===''?`Días borrados: ${r}`:`${nm(v)} pintado ${r}`);ks.push(arr[0])}}
+ for(const f of new Set([...Object.keys(a.free||{}),...Object.keys(b.free||{})]))if(!!(a.free||{})[f]!==!!(b.free||{})[f]){L.push(`${MES[+f.slice(5)-1]} ${f.slice(0,4)} ${(b.free||{})[f]?'vaciado':'vuelve a la rotación'}`);ks.push(f+'-01')}
+ const sa=a.swaps||{},sb2=b.swaps||{};for(const k of Object.keys(sb2))if(!sa[k]&&k<sb2[k].o){L.push(`Cambio de semana: ${fd(k)} ⇄ ${fd(sb2[k].o)}${sb2[k].why?' ('+sb2[k].why+')':''}`);ks.push(k)}
+ for(const k of Object.keys(sa))if(!sb2[k]&&k<sa[k].o){L.push(`Deshecho el cambio ${fd(k)} ⇄ ${fd(sa[k].o)}`);ks.push(k)}
+ const ea=a.events||{},eb=b.events||{};for(const k of new Set([...Object.keys(ea),...Object.keys(eb)])){const A=(ea[k]||[]).map(x=>JSON.stringify(x)),B=(eb[k]||[]).map(x=>JSON.stringify(x));
+  B.filter(x=>!A.includes(x)).forEach(x=>{const e=JSON.parse(x);L.push(`Cita el ${fd(k)}${e.t?' a las '+e.t:''}: ${e.x}`);ks.push(k)});A.filter(x=>!B.includes(x)).forEach(x=>{const e=JSON.parse(x);L.push(`Cita quitada el ${fd(k)}: ${e.x}`);ks.push(k)})}
+ const na=a.notes||{},nb=b.notes||{};const nk=[...new Set([...Object.keys(na),...Object.keys(nb)])].filter(k=>na[k]!==nb[k]);nk.forEach(k=>{L.push(nb[k]?`Nota del ${fd(k)}: ${nb[k].length>80?nb[k].slice(0,80)+'…':nb[k]}`:`Nota borrada del ${fd(k)}`);ks.push(k)});
+ if(canon(a.people||{})!==canon(b.people||{}))L.push('Nombres o colores cambiados');
+ if(canon(a.rot||{})!==canon(b.rot||{}))L.push('Orden o duración de la rotación cambiados');
+ return{L,ks}}
+function logChanges(prevStr){let a={};try{a=JSON.parse(prevStr||'{}')}catch(e){}const {L,ks}=diffLines(a,sharedOf(S));if(!L.length)return;
+ S.log=Array.isArray(S.log)?S.log:[];S.log.unshift({t:Date.now(),by:PF.me||'',x:L.slice(0,12),k:ks[0]||''});S.log=S.log.slice(0,150)}
+const unread=()=>(Array.isArray(S.log)?S.log:[]).filter(e=>e.t>(PF.seen||0)&&e.by!==PF.me).length;
+function drawBell(){const n=S?unread():0,el=document.getElementById('bellN');el.hidden=!n;el.textContent=n>9?'9+':n;try{if('setAppBadge' in navigator){n?navigator.setAppBadge(n):navigator.clearAppBadge()}}catch(e){}}
+const ago=t=>{const m=Math.round((Date.now()-t)/60000);if(m<1)return 'ahora mismo';if(m<60)return 'hace '+m+' min';const h=Math.round(m/60);if(h<24)return 'hace '+h+' h';const d=new Date(t);return d.toLocaleDateString('es-ES',{day:'numeric',month:'short'})+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
+function openLog(){const l=Array.isArray(S.log)?S.log:[],seen=PF.seen||0;
+ document.getElementById('logl').innerHTML=l.length?l.slice(0,60).map((e,i)=>`<button class="lg-it${e.t>seen&&e.by!==PF.me?' new':''}" data-lg="${i}"><i style="background:${e.by?P[e.by].c:'var(--soft)'}">${e.by?esc(P[e.by].l):'?'}</i><small>${e.by?esc(P[e.by].n):'Alguien'} · ${ago(e.t)}</small><span>${e.x.map(esc).join('<br>')}</span></button>`).join(''):'<p class="cs">Todavía no hay cambios. Aquí verás lo que vaya cambiando cada uno.</p>';
+ PF.seen=Date.now();savePF();drawBell();document.getElementById('logp').classList.add('open')}
+document.getElementById('bell').addEventListener('click',openLog);
+document.getElementById('logclose').addEventListener('click',()=>document.getElementById('logp').classList.remove('open'));
+document.getElementById('logl').addEventListener('click',e=>{const b=e.target.closest('[data-lg]');if(!b)return;const en=S.log[+b.dataset.lg];if(en&&en.k){const d=parse(en.k);S.a=align(d.getFullYear()*12+d.getMonth(),+S.view);document.getElementById('logp').classList.remove('open');render()}});
+function askWho(){if(PF.me)return;document.getElementById('whob').innerHTML=ORDER.map(k=>`<button data-me="${k}" style="background:${P[k].c}">${esc(P[k].n)}</button>`).join('');document.getElementById('whoami').hidden=false}
+document.getElementById('whob').addEventListener('click',e=>{const b=e.target.closest('[data-me]');if(!b)return;PF.me=b.dataset.me;PF.seen=Date.now();savePF();document.getElementById('whoami').hidden=true;drawBell()});
 function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('on'),2600)}
 function drawEv(){const l=S.events[curK]||[];document.getElementById('evl').innerHTML=l.length?l.map((x,i)=>`<div class="ev-it"><b>${esc(x.t||'—')}</b><span>${esc(x.x)}</span><div class="evb">${dl?`<button data-ics="${i}">Al calendario del móvil</button>`:''}<button data-evdel="${i}">Quitar</button></div></div>`).join(''):'<small>No hay citas este día.</small>'}
 function openCitas(){curM='list';const now=todayK,ks=Object.keys(S.events).filter(k=>k>=now&&S.events[k].length).sort();
