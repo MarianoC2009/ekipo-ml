@@ -145,6 +145,15 @@ header{padding-top:calc(8px + env(safe-area-inset-top))}
 #addbox input{font-size:16px;font-family:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:8px 10px;min-height:44px;width:100%}
 #addbox .pri{background:var(--ink);color:var(--bg)}
 .plus{font-size:24px;line-height:1;background:var(--ink)!important;color:var(--bg)!important;min-width:40px}
+#sheet{max-height:88dvh;overflow-y:auto}
+#sheet .top{flex-wrap:nowrap;align-items:flex-start;gap:12px}#sheet h3{flex:1;font-size:21px;line-height:1.2}#sheet h3::first-letter{text-transform:uppercase}
+#sheet button{background:var(--bg)}#sheet button.pri{background:var(--ink);color:var(--bg)}
+.ev-it{display:grid!important;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;align-items:start!important;padding:10px 12px!important}
+.ev-it b{font-size:17px}.ev-it span{font-size:17px;overflow-wrap:anywhere;line-height:1.3}
+.ev-it .evb{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.ev-it .evb button{background:var(--card)!important;min-height:36px;font-size:13px}
+.evh,#notelbl{margin:14px 0 6px;font-size:15px;font-weight:900}#notelbl{display:none}#sheet.notem #notelbl{display:block}
+.evf #evt{flex:0 0 7.5em}
 </style>
 </head>
 <body>
@@ -169,8 +178,8 @@ header{padding-top:calc(8px + env(safe-area-inset-top))}
  <div id="list"></div>
  <div id="addbox"><label class="lbl" for="addd">Día</label><input type="date" id="addd"><label class="lbl" for="addt">Hora (opcional)</label><input type="time" id="addt"><label class="lbl" for="addx">Qué es</label><input id="addx" placeholder="Ej.: cita en el Hospital General"><div class="seg"><button id="addok" class="pri">Guardar cita</button><button id="addcancel">Cancelar</button></div><p id="addmsg" class="lbl"></p></div>
  <div id="evbox"><h4>Citas de este día</h4><div id="evl"></div>
-  <div class="evf"><input type="time" id="evt" aria-label="Hora"><input id="evx" placeholder="Ej.: cita en el Hospital General" aria-label="Descripción de la cita"><button id="evadd">Añadir cita</button></div></div>
- <label for="note" id="nlbl" class="lbl">Motivo del cambio</label>
+  <h4 class="evh">Añadir otra cita este día</h4><div class="evf"><input type="time" id="evt" aria-label="Hora"><input id="evx" placeholder="Ej.: cita en el Hospital General" aria-label="Descripción de la cita"><button id="evadd" class="pri">Añadir</button></div></div>
+ <label for="note" id="nlbl" class="lbl">Motivo del cambio</label><h4 id="notelbl">Notas del día</h4>
  <textarea id="note" placeholder="Apuntes sobre mamá para este día: medicación, médico, cómo ha estado…"></textarea>
  <div class="seg acts"><button id="swok" class="pri">Guardar</button><button id="swcancel">Cancelar</button><button id="revert">Deshacer este cambio</button><button id="unmark">Quitar solo la marca</button><button id="back">Ver todos los cambios</button></div>
 </div></div>
@@ -345,7 +354,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('#more,#morebtn'))doc
 function doSwap(sa,sb){const a=parse(sa),b=parse(sb),wa=S.weeks[sa],wb=S.weeks[sb];if(wb)S.weeks[sa]=wb;else delete S.weeks[sa];if(wa)S.weeks[sb]=wa;else delete S.weeks[sb];
  for(let i=0;i<7;i++){const ka=key(new Date(a.getFullYear(),a.getMonth(),a.getDate()+i)),kb=key(new Date(b.getFullYear(),b.getMonth(),b.getDate()+i)),da=S.days[ka],db=S.days[kb];delete S.days[ka];delete S.days[kb];if(db!==undefined)S.days[ka]=db;if(da!==undefined)S.days[kb]=da}}
 function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('on'),2600)}
-function drawEv(){const l=S.events[curK]||[];document.getElementById('evl').innerHTML=l.length?l.map((x,i)=>`<div class="ev-it"><b>${esc(x.t||'—')}</b><span>${esc(x.x)}</span>${dl?`<button data-ics="${i}">Al calendario del móvil</button>`:''}<button data-evdel="${i}">Quitar</button></div>`).join(''):'<small>No hay citas este día.</small>'}
+function drawEv(){const l=S.events[curK]||[];document.getElementById('evl').innerHTML=l.length?l.map((x,i)=>`<div class="ev-it"><b>${esc(x.t||'—')}</b><span>${esc(x.x)}</span><div class="evb">${dl?`<button data-ics="${i}">Al calendario del móvil</button>`:''}<button data-evdel="${i}">Quitar</button></div></div>`).join(''):'<small>No hay citas este día.</small>'}
 function openCitas(){curM='list';const now=todayK,ks=Object.keys(S.events).filter(k=>k>=now&&S.events[k].length).sort();
  document.getElementById('sdate').textContent='Próximas citas';
  document.getElementById('who').textContent=ks.length?'Toca una cita para abrir ese día.':'No hay citas próximas. Añádelas tocando un día en Ver.';
