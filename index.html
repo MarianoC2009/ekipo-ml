@@ -112,7 +112,7 @@ header .top{flex-wrap:nowrap;gap:8px}
 main{padding:12px 10px 190px}
 #hint{font-size:13px;margin:0 0 10px}
 .mon{padding:22px 10px 10px}
-@media(max-width:700px){.dock .wrap{gap:4px}.brush button{padding:0 8px;gap:5px}.brush button[data-b='']{font-size:0;gap:0}.brush .dot{width:24px;height:24px}#modes{width:100%;justify-content:center}.sum,.brand .bt{display:none}#hint{display:none}.freey #hint,.swap #hint{display:block}.grid{gap:16px}}
+@media(max-width:700px){.rot #hint{display:block}.dock .wrap{gap:4px}.brush button{padding:0 8px;gap:5px}.brush button[data-b='']{font-size:0;gap:0}.brush .dot{width:24px;height:24px}#modes{width:100%;justify-content:center}.sum,.brand .bt{display:none}#hint{display:none}.freey #hint,.swap #hint{display:block}.grid{gap:16px}}
 #toast{bottom:calc(130px + env(safe-area-inset-bottom))}
 #sheet{z-index:9}
 
@@ -161,7 +161,7 @@ header{padding-top:calc(8px + env(safe-area-inset-top))}
  <div class="grid" id="grid"></div>
 </div></main>
 <div class="dock" id="dock"><div class="wrap"><div class="seg brush" id="brush"></div><div class="seg" id="modes"><button data-m="week">Semanas</button><button data-m="days">Días</button><button id="done" class="pri">Listo</button><button id="undo">Deshacer</button></div></div></div>
-<div id="more" hidden><button id="citas">Próximas citas</button><button id="changes">Cambios de semana</button><button id="fill">Continuar rotación</button><button id="undo2">Deshacer</button></div>
+<div id="more" hidden><button id="citas">Próximas citas</button><button id="changes">Cambios de semana</button><button id="rotbtn">Rehacer rotación desde una semana</button><button id="fill">Continuar rotación</button><button id="undo2">Deshacer</button></div>
 <nav id="tools" class="tabs"><button data-t="view">Ver</button><button data-t="paint">Pintar</button><button data-t="swap">Cambiar</button><button data-t="freem" id="emptyb">Vaciar</button><button id="morebtn">Más</button></nav>
 <div id="sheet" role="dialog" aria-label="Nota del día"><div class="in2">
  <div class="top"><h3 id="sdate"></h3><button id="close">Cerrar</button></div>
@@ -189,7 +189,9 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
-const todayK=key(new Date());
+let todayK=key(new Date());
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&key(new Date())!==todayK){todayK=key(new Date());render()}});
+setInterval(()=>{if(key(new Date())!==todayK){todayK=key(new Date());render()}},60000);
 
 // Ejemplo inicial: septiembre a diciembre de 2026, como en la foto
 function seed(){const w={};let d=new Date(2026,7,31),i=0;while(d<new Date(2027,0,4)){w[key(d)]=ORDER[i%3];i++;d.setDate(d.getDate()+7)}return w}
@@ -269,7 +271,7 @@ addEventListener('resize',()=>render());
 
 function render(){S.year=Math.floor(S.a/12);
  const main=document.getElementById('main');
- main.className='v-'+S.view+(S.mode==='days'?' mode-days':'')+' '+S.tool;document.getElementById('dock').hidden=S.tool!=='paint';document.querySelectorAll('#tools button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===S.tool||(b.id==='emptyb'&&S.tool==='freey')));const eb=document.getElementById('emptyb');eb.innerHTML=S.tool==='freey'?'Vaciar año ⇄':S.tool==='freem'?'Vaciar mes ⇄':'Vaciar';
+ main.className='v-'+S.view+(S.mode==='days'?' mode-days':'')+' '+S.tool;document.getElementById('dock').hidden=S.tool!=='paint';document.querySelectorAll('#tools button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===S.tool||(b.id==='emptyb'&&S.tool==='freey')));const eb=document.getElementById('emptyb');eb.innerHTML=S.tool==='freey'?'Vaciar año ⇄':S.tool==='rot'?'Toca la semana desde la que quieres rehacer la rotación. Seguirá el turno de la semana anterior hasta final de año (los meses vaciados se saltan).':S.tool==='freem'?'Vaciar mes ⇄':'Vaciar';
  {const lay=fit(),n=+S.view,c=lay.c;S.a-=((S.a%c)+c)%c;const span=Math.max(12,n*2);B=S.a-span;B-=((B%c)+c)%c;
   let h='';for(let a=B;a<S.a+span+n;a++)h+=monthHTML(Math.floor(a/12),((a%12)+12)%12);document.getElementById('grid').innerHTML=h;goTo()}
  document.getElementById('yrlbl').textContent=label();
@@ -285,7 +287,7 @@ function render(){S.year=Math.floor(S.a/12);
 
 document.addEventListener('click',e=>{if(!e.target.closest('#more,#morebtn'))document.getElementById('more').hidden=true;if(!e.target.closest('#wipe')&&armed){armed=false;render()}
  if(S.tool==='freem'&&!e.target.closest('header,.dock,#sheet,button')){const mo=e.target.closest('[data-mon]');if(!mo)return;const f=mo.dataset.mon,mn=MES[+f.slice(5)-1];push();
-  if(S.free[f]){delete S.free[f];render();toast(mn+' vuelve a la rotación por semanas')}else{S.free[f]=true;for(const k of Object.keys(S.days))if(k.startsWith(f+'-'))delete S.days[k];render();toast(mn+' vaciado. Ve a Pintar y elige Por días')}return}
+  if(S.free[f]){delete S.free[f];const y=+f.slice(0,4),mo=+f.slice(5)-1;let m=monday(new Date(y,mo,1));if(m.getMonth()!==mo)m=addD(m,7);rotate(m,new Date(y,mo+1,0));render();toast(mn+' vuelve a la rotación, siguiendo el turno anterior')}else{S.free[f]=true;for(const k of Object.keys(S.days))if(k.startsWith(f+'-'))delete S.days[k];render();toast(mn+' vaciado. Ve a Pintar y elige Por días')}return}
  const t=e.target.closest('button,[data-day],.row[data-wk]');if(!t)return;
  if(t.dataset.v){S.view=t.dataset.v;S.a=align(S.a,+S.view);return render()}
  if(t.dataset.m){S.mode=t.dataset.m;S.tool='paint';return render()}
@@ -305,6 +307,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('#more,#morebtn'))doc
   if(!/^\d{4}-\d{2}-\d{2}$/.test(d)){m.textContent='Elige el día';return}if(!tx){m.textContent='Escribe qué es la cita';document.getElementById('addx').focus();return}
   push();(S.events[d]??=[]).push({t:tm,x:tx});S.events[d].sort((a,b)=>(a.t||'').localeCompare(b.t||''));sheet.className='';render();
   toast('Cita añadida: '+parse(d).toLocaleDateString('es-ES',{day:'numeric',month:'long'})+(tm?' a las '+tm:''));return}
+ if(t.id==='rotbtn'){S.tool='rot';render();return}
  if(t.id==='done'){S.tool='view';render();toast('Cambios guardados');return}
  if(t.id==='morebtn'){const m=document.getElementById('more');m.hidden=!m.hidden;return}
  if(t.closest('#more'))document.getElementById('more').hidden=true;
@@ -335,6 +338,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('#more,#morebtn'))doc
   push();const ka=S.sel;S.sel='';
   if(S.swaps[ka]?.o===k){doSwap(ka,k);delete S.swaps[ka];delete S.swaps[k];render();toast('Cambio deshecho: cada semana vuelve a su dueño');return}
   doSwap(ka,k);S.swaps[ka]={o:k,why:''};S.swaps[k]={o:ka,why:''};render();openSwap(ka,true);return}
+ if(S.tool==='rot'){const row=e.target.closest('.row[data-wk]');if(!row)return;push();const m=parse(row.dataset.wk);rotate(m,new Date(m.getFullYear(),11,31));S.tool='view';render();toast('Rotación rehecha hasta final de año. Si no era esto, pulsa Más → Deshacer');return}
  if(S.tool==='paint'&&e.target.closest('#grid')){done=new Set();push();paintAt(e.clientX,e.clientY);render();return}
  if(S.tool==='view'){const dd=e.target.closest('[data-day]');if(dd)openNote(dd.dataset.day)}
 });
@@ -368,6 +372,11 @@ note.addEventListener('input',()=>{if(curM==='swap'){const sw=S.swaps[curK];if(s
  if(note.value.trim())S.notes[curK]=note.value;else delete S.notes[curK];save();const el=document.querySelector(`[data-day="${curK}"]`);el&&el.classList.toggle('has-note',!!S.notes[curK])});
 // pintar arrastrando el dedo o el lápiz
 const grid=document.getElementById('grid');let painting=false,done=new Set();
+const addD=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const fullyFree=m=>S.free[mk(m)]&&S.free[mk(addD(m,6))];
+function prevOwner(m){for(let i=1;i<60;i++){const p=addD(m,-7*i);if(fullyFree(p))continue;return S.weeks[key(p)]||''}return ''}
+function rotate(start,end){let last=prevOwner(start);for(let m=start;m<=end;m=addD(m,7)){if(fullyFree(m))continue;const k=key(m);last=last?ORDER[(ORDER.indexOf(last)+1)%3]:'A';S.weeks[k]=last;
+ const sw=S.swaps[k];if(sw){delete S.swaps[sw.o];delete S.swaps[k]}}}
 function refresh(ks){const ms=new Set();for(const k of ks){const d=parse(k);for(let i=0;i<7;i++)ms.add(mk(new Date(d.getFullYear(),d.getMonth(),d.getDate()+i)))}
  for(const f of ms){const el=document.querySelector(`#grid [data-mon="${f}"]`);if(el)el.outerHTML=monthHTML(+f.slice(0,4),+f.slice(5)-1)}}
 function paintAt(x,y){const el=document.elementFromPoint(x,y);if(!el)return;
