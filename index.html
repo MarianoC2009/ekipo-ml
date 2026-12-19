@@ -198,6 +198,23 @@ main.st-plano .mon{border-color:transparent!important}main.st-plano .mon::before
 main.st-lineas .mon:not(.th){background:transparent!important}
 .band{border-radius:var(--br,calc(var(--rh)*.28))!important}
 .d.fest{background:radial-gradient(circle at 82% 16%,#e53935 0 calc(var(--fs)*.17),transparent calc(var(--fs)*.19))}
+
+#print{display:none}
+@media print{
+ @page{size:A4 landscape;margin:8mm}
+ body{height:auto!important;overflow:visible!important;display:block!important;background:#fff!important;color:#4a3428}
+ body>*:not(#print){display:none!important}
+ #print{display:block!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;--rh:15px;--fs:9px;--hs:11px;--lw:15px;--rg:2px;--pad:6px;--tp:6px;--tape:none;--br:4px}
+ #print h1{font-size:18px;margin:0 0 6px;text-align:center}
+ #print .pg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+ #print .mon{background:#fff!important;border:1.5px solid #8a7466!important;border-radius:8px;padding:6px!important;display:block;overflow:visible;break-inside:avoid;color:#4a3428}
+ #print .mon::before,#print .dz{display:none!important}
+ #print .mon h2{position:static!important;background:none!important;color:#4a3428!important;margin:0 0 3px!important;padding:0!important;font-size:11px!important;text-align:center;width:auto!important}
+ #print .row{height:15px!important;margin-bottom:2px!important}
+ #print .row.hd{height:auto!important;opacity:1;color:#8d7d73}
+ #print .d.ev::before{border-width:1.5px}
+ #print .leg{display:flex;gap:14px;justify-content:center;margin-top:6px;font-size:11px;font-weight:800}#print .leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+}
 </style>
 </head>
 <body>
@@ -250,9 +267,11 @@ main.st-lineas .mon:not(.th){background:transparent!important}
  <label class="tg"><span>Números de semana<small>A la izquierda de cada semana</small></span><input type="checkbox" id="cfwn"></label>
  <label class="tg"><span>Contador de días de cada uno<small>En los meses que estás viendo</small></span><input type="checkbox" id="cfcount"></label>
  <h4>Datos</h4>
+ <div class="tg"><span>Imprimir o guardar en PDF<small>El año que estás viendo, en una hoja</small></span><button id="cfpdf">Imprimir</button></div>
  <div class="tg"><span>Copia de seguridad<small>Descarga todos los turnos, notas y citas</small></span><button id="cfbak">Descargar</button></div>
  <div class="tg"><span>Cerrar sesión en este móvil</span><button id="cfout">Salir</button></div>
 </div></div>
+<div id="print" aria-hidden="true"></div>
 <div id="toast" role="status"></div>
 <div id="login" hidden><form id="lform"><div class="lg"><svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><rect width="512" height="512" rx="112" fill="#f7f6f4"/><path d="M0 112A112 112 0 0 1 112 0H400A112 112 0 0 1 512 112V200H0Z" fill="#4a3428"/><rect x="140" y="40" width="34" height="80" rx="17" fill="#d6cfc6"/><rect x="338" y="40" width="34" height="80" rx="17" fill="#d6cfc6"/><text x="256" y="176" text-anchor="middle" font-size="84" fill="#fff" style="font-family:Nunito,system-ui,sans-serif;font-weight:900">Ekipo ML</text><rect x="56" y="236" width="400" height="58" rx="18" fill="#1a9be8"/><rect x="56" y="318" width="400" height="58" rx="18" fill="#f47a2a"/><rect x="56" y="400" width="400" height="58" rx="18" fill="#3cc84a"/><text x="430" y="278" text-anchor="end" font-size="40" fill="#fff" style="font-family:Nunito,system-ui,sans-serif;font-weight:900">A</text><text x="430" y="360" text-anchor="end" font-size="40" fill="#fff" style="font-family:Nunito,system-ui,sans-serif;font-weight:900">N</text><text x="430" y="442" text-anchor="end" font-size="40" fill="#fff" style="font-family:Nunito,system-ui,sans-serif;font-weight:900">M</text></svg></div><h2>Ekipo ML</h2><p>Escribe la contraseña de la familia para ver y editar el calendario.</p>
 <input id="lpw" type="password" autocomplete="current-password" placeholder="Contraseña" aria-label="Contraseña de la familia"><button>Entrar</button><p id="lmsg" role="status"></p></form></div>
@@ -268,7 +287,7 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
-const APPV='20261219090416';
+const APPV='20261219090524';
 async function checkUpdate(){try{const t=(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(t&&t!==APPV&&!busy()&&sessionStorage.getItem('upd')!==t){sessionStorage.setItem('upd',t);location.replace(location.pathname+'?v='+t)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});setTimeout(checkUpdate,3000);
 let todayK=key(new Date());
@@ -489,6 +508,8 @@ const cfgEl=document.getElementById('cfg');
 document.getElementById('cfgbtn').addEventListener('click',()=>{drawCfg();cfgEl.classList.add('open')});
 document.getElementById('cfgclose').addEventListener('click',()=>cfgEl.classList.remove('open'));
 cfgEl.addEventListener('click',e=>{const t=e.target.closest('[data-th]'),bg=e.target.closest('[data-bg]'),pv=e.target.closest('[data-pv]');
+ if(e.target.closest('#cfpdf')){const y=Math.floor(S.a/12),sv=PF.wn;let h=`<h1>Ekipo ML · ${y}</h1><div class="pg">`;for(let m=0;m<12;m++)h+=monthHTML(y,m);
+  h+=`</div><div class="leg">${ORDER.map(k=>`<span><i style="background:${P[k].c}"></i>${esc(P[k].n)}</span>`).join('')}</div>`;document.getElementById('print').innerHTML=h;cfgEl.classList.remove('open');setTimeout(()=>window.print(),150);return}
  if(e.target.closest('#cfbak')){const d=new Date();dl.save({filename:`ekipo-ml-copia-${key(d)}.json`,data:new Blob([JSON.stringify(sharedOf(S),null,1)],{type:'application/json'})});return}
  if(e.target.closest('#cfout')){if(sb)sb.auth.signOut().then(()=>location.reload());return}
  if(t){PF.th=t.dataset.th;PF.auto=false}else if(bg){PF.bg=bg.dataset.bg;PF.th='ninguno';PF.auto=false}else if(pv){PF[pv.closest('[data-pk]').dataset.pk]=pv.dataset.pv}else return;
