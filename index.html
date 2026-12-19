@@ -193,6 +193,7 @@ body.thm{background:var(--tbg)}body.thm header{background:transparent}body.thm .
 #ppl input{font:inherit;font-size:16px;font-weight:800;color:var(--ink);background:var(--bg);border:0;border-radius:10px;padding:6px 10px;min-height:42px;width:100%}
 #ppl input[type=color]{padding:2px}#ppl .lt{text-align:center}
 body.bgx{background:var(--bgx)}body.bgx header{background:transparent}body.bgx #views button:not([aria-pressed=true]){background:var(--card)}
+main.st-papel .mon:not(.th)::before{display:block!important;top:2px;height:max(9px,calc(var(--hs)*.8));width:34%;opacity:.95;background:light-dark(#cdbfae,#6a5f57);transform:translateX(-50%) rotate(-2deg);box-shadow:0 1px 3px #0003}main.st-papel .mon:not(.th){box-shadow:0 3px 8px #0002}main.st-papel .mon:not(.th) h2{margin-top:calc(var(--hs)*.6)!important}
 main.st-plano .mon{border-color:transparent!important}main.st-plano .mon::before,main.st-lineas .mon::before{display:none}
 main.st-lineas .mon:not(.th){background:transparent!important}
 .band{border-radius:var(--br,calc(var(--rh)*.28))!important}
@@ -267,7 +268,7 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
-const APPV='20261219085713';
+const APPV='20261219090416';
 async function checkUpdate(){try{const t=(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(t&&t!==APPV&&!busy()&&sessionStorage.getItem('upd')!==t){sessionStorage.setItem('upd',t);location.replace(location.pathname+'?v='+t)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});setTimeout(checkUpdate,3000);
 let todayK=key(new Date());
