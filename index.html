@@ -224,6 +224,7 @@ main.st-lineas .mon:not(.th){background:transparent!important}
 .rin input[type=number]{width:5em}
 #rsum{background:var(--bg);border-radius:12px;padding:10px 12px;margin:12px 0;font-weight:800;line-height:1.45}
 #rotp .go{background:var(--ink)!important;color:var(--card)}
+#spanbox{display:none;align-items:center;width:100%;justify-content:center}main.mode-span~.dock #spanbox,.dock.span #spanbox{display:flex}#spn{min-width:2.2em;text-align:center;font-size:18px}#spanbox button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 </style>
 </head>
 <body>
@@ -240,7 +241,7 @@ main.st-lineas .mon:not(.th){background:transparent!important}
  <div class="grid" id="grid"></div>
 </div></main>
 <div id="cnt" aria-label="Días de cada uno en los meses que ves"></div>
-<div class="dock" id="dock"><div class="wrap"><div class="seg brush" id="brush"></div><div class="seg" id="modes"><button data-m="week">Semanas</button><button data-m="days">Días</button><button id="done" class="pri">Listo</button><button id="undo">Deshacer</button></div></div></div>
+<div class="dock" id="dock"><div class="wrap"><div class="seg" id="spanbox"><span class="lbl" style="display:inline">Días seguidos:</span><button data-sp="-1" aria-label="Un día menos">−</button><b id="spn"></b><button data-sp="1" aria-label="Un día más">+</button><button data-spv="5">5</button><button data-spv="7">7</button><button data-spv="10">10</button><button data-spv="15">15</button></div><div class="seg brush" id="brush"></div><div class="seg" id="modes"><button data-m="week">Semanas</button><button data-m="days">Días</button><button data-m="span">Periodo</button><button id="done" class="pri">Listo</button><button id="undo">Deshacer</button></div></div></div>
 <div id="more" hidden><button id="rotcfg">Configurar rotación</button><button id="citas">Próximas citas</button><button id="changes">Cambios de semana</button><button id="rotbtn">Rehacer rotación desde una semana</button><button id="fill">Continuar rotación</button><button id="undo2">Deshacer</button></div>
 <nav id="tools" class="tabs"><button data-t="view">Ver</button><button data-t="paint">Pintar</button><button data-t="swap">Cambiar</button><button data-t="freem" id="emptyb">Vaciar</button><button id="morebtn">Más</button></nav>
 <div id="sheet" role="dialog" aria-label="Nota del día"><div class="in2">
@@ -313,7 +314,7 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
-const APPV='20261219092906';
+const APPV='20261219093220';
 async function checkUpdate(){try{const t=(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(t&&t!==APPV&&!busy()&&sessionStorage.getItem('upd')!==t){sessionStorage.setItem('upd',t);location.replace(location.pathname+'?v='+t)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});setTimeout(checkUpdate,3000);
 let todayK=key(new Date());
@@ -399,7 +400,7 @@ addEventListener('resize',()=>render());
 
 function render(){S.year=Math.floor(S.a/12);
  const main=document.getElementById('main');
- syncP();main.className=(PF.wn?'wnon ':'')+'st-'+PF.style+' v-'+S.view+(S.mode==='days'?' mode-days':'')+' '+S.tool;document.getElementById('dock').hidden=S.tool!=='paint';document.querySelectorAll('#tools button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===S.tool||(b.id==='emptyb'&&S.tool==='freey')));const eb=document.getElementById('emptyb');eb.innerHTML=S.tool==='freey'?'Vaciar año ⇄':S.tool==='rot'?'Toca la semana desde la que quieres rehacer la rotación. Seguirá el turno de la semana anterior hasta final de año (los meses vaciados se saltan).':S.tool==='freem'?'Vaciar mes ⇄':'Vaciar';
+ syncP();main.className=(PF.wn?'wnon ':'')+'st-'+PF.style+' v-'+S.view+(S.mode==='days'||S.mode==='span'?' mode-days':'')+' '+S.tool;document.getElementById('dock').classList.toggle('span',S.mode==='span');S.span??=10;document.getElementById('spn').textContent=S.span;document.querySelectorAll('[data-spv]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.spv===S.span));document.getElementById('dock').hidden=S.tool!=='paint';document.querySelectorAll('#tools button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===S.tool||(b.id==='emptyb'&&S.tool==='freey')));const eb=document.getElementById('emptyb');eb.innerHTML=S.tool==='freey'?'Vaciar año ⇄':S.tool==='rot'?'Toca la semana desde la que quieres rehacer la rotación. Seguirá el turno de la semana anterior hasta final de año (los meses vaciados se saltan).':S.tool==='freem'?'Vaciar mes ⇄':'Vaciar';
  applyTheme();counts();
  {const lay=fit(),n=+S.view,c=lay.c;if(n===12)S.a-=((S.a%c)+c)%c;const span=Math.max(12,n*2);B=S.a-span;
   let h='';for(let a=B;a<S.a+span+n;a++)h+=monthHTML(Math.floor(a/12),((a%12)+12)%12);document.getElementById('grid').innerHTML=h;goTo()}
@@ -419,6 +420,8 @@ document.addEventListener('click',e=>{if(!e.target.closest('#more,#morebtn'))doc
   if(S.free[f]){delete S.free[f];const y=+f.slice(0,4),mo=+f.slice(5)-1;rotate(monday(new Date(y,mo,1)),new Date(y,11,31));render();toast(mn+' vuelve a la rueda: rotación rehecha desde aquí hasta fin de año')}else{S.free[f]=true;for(const k of Object.keys(S.days))if(k.startsWith(f+'-'))delete S.days[k];render();toast(mn+' vaciado. Ve a Pintar y elige Por días')}return}
  const t=e.target.closest('button,[data-day],.row[data-wk]');if(!t)return;
  if(t.dataset.v){S.view=t.dataset.v;S.a=align(S.a,+S.view);return render()}
+ if(t.dataset.sp){S.span=Math.max(1,Math.min(60,(S.span||10)+ +t.dataset.sp));return render()}
+ if(t.dataset.spv){S.span=+t.dataset.spv;return render()}
  if(t.dataset.m){S.mode=t.dataset.m;S.tool='paint';return render()}
  if(t.dataset.t){armed=false;S.sel='';if(t.id==='emptyb'&&(S.tool==='freem'||S.tool==='freey'))S.tool=S.tool==='freem'?'freey':'freem';else S.tool=t.dataset.t;return render()}
  if(t.id==='wipe'){if(!armed){armed=true;return render()}armed=false;push();const y=String(S.year);
@@ -631,6 +634,7 @@ function rotate(start,end){let last=prevOwner(start);for(let m=start;m<=end;m=ad
 function refresh(ks){const ms=new Set();for(const k of ks){const d=parse(k);for(let i=0;i<7;i++)ms.add(mk(new Date(d.getFullYear(),d.getMonth(),d.getDate()+i)))}
  for(const f of ms){const el=document.querySelector(`#grid [data-mon="${f}"]`);if(el)el.outerHTML=monthHTML(+f.slice(0,4),+f.slice(5)-1)}}
 function paintAt(x,y){const el=document.elementFromPoint(x,y);if(!el)return;
+ if(S.mode==='span'){const dd=el.closest('[data-day]');if(!dd)return;const d0=parse(dd.dataset.day),ks=[];for(let i=0;i<(S.span||10);i++){const k=key(addD(d0,i));S.days[k]=S.brush;ks.push(k)}refresh(ks);toast(`${S.brush?P[S.brush].n:'Borrado'}: del ${fmt(d0)} al ${fmt(addD(d0,ks.length-1))}`);return}
  if(S.mode==='days'){const dd=el.closest('[data-day]');if(!dd||done.has(dd.dataset.day))return;done.add(dd.dataset.day);S.days[dd.dataset.day]=S.brush;return refresh([dd.dataset.day])}
  const row=el.closest('.row[data-wk]');if(!row||done.has(row.dataset.wk))return;const k=row.dataset.wk;done.add(k);
  if(S.brush)S.weeks[k]=S.brush;else delete S.weeks[k];const m=parse(k);for(let i=0;i<7;i++){const d=new Date(m.getFullYear(),m.getMonth(),m.getDate()+i),dk=key(d);delete S.days[dk];if(S.brush&&S.free[mk(d)])S.days[dk]=S.brush}refresh([k])}
