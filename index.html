@@ -112,7 +112,7 @@ header .top{flex-wrap:nowrap;gap:8px}
 .dock{bottom:calc(57px + env(safe-area-inset-bottom));padding:6px 8px}
 .dock .wrap{gap:6px}.brush .lbl{display:none}
 .dock button{min-height:38px;padding:0 10px;font-size:14px}
-#more{position:fixed;right:8px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:8;background:var(--card);border-radius:16px;box-shadow:0 10px 30px #0004;padding:8px;display:grid;gap:4px}
+#more{position:fixed;right:8px;bottom:calc(64px + env(safe-area-inset-bottom));z-index:9;overflow:auto;background:var(--card);border-radius:16px;box-shadow:0 10px 30px #0004;padding:8px;display:grid;gap:4px}
 #more[hidden]{display:none}#more button{text-align:start;background:var(--bg)}
 main{padding:12px 10px 190px}
 #hint{font-size:13px;margin:0 0 10px}
@@ -413,7 +413,7 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
-const APPV='20261220163312';
+const APPV='20261220164333';
 async function checkUpdate(){try{const t=(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(t&&t!==APPV&&!busy()&&sessionStorage.getItem('upd')!==t){sessionStorage.setItem('upd',t);location.replace(location.pathname+'?v='+t)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});setTimeout(checkUpdate,3000);
 let todayK=key(new Date());
@@ -546,7 +546,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('#more,#morebtn'))doc
   toast('Cita añadida: '+parse(d).toLocaleDateString('es-ES',{day:'numeric',month:'long'})+(tm?' a las '+tm:''));return}
  if(t.id==='rotbtn'){S.tool='rot';render();return}
  if(t.id==='done'){S.tool='view';render();toast('Cambios guardados');return}
- if(t.id==='morebtn'){const m=document.getElementById('more');m.hidden=!m.hidden;return}
+ if(t.id==='morebtn'){const m=document.getElementById('more');m.hidden=!m.hidden;if(!m.hidden){const hb=document.getElementById('hoyb'),ref=hb.hidden?document.getElementById('tools'):hb,top=ref.getBoundingClientRect().top;m.style.bottom=Math.max(8,innerHeight-top+6)+'px';m.style.maxHeight=Math.max(200,top-14)+'px'}return}
  if(t.closest('#more'))document.getElementById('more').hidden=true;
  if(t.id==='undo2'){document.getElementById('undo').click();return}
  if(t.id==='close'){if(sheet.classList.contains('fresh')){S.tool='view';render()}sheet.className='';save();return}
