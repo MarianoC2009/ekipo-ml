@@ -158,7 +158,7 @@ header{padding-top:calc(8px + env(safe-area-inset-top))}
 .logo{background:none!important;padding:0!important;min-height:0!important;border-radius:9px;display:block}
 .wn{position:absolute;right:100%;top:0;bottom:0;display:grid;place-items:center;width:calc(var(--fs)*1.15);font-size:calc(var(--fs)*.62);font-weight:800;color:var(--soft);z-index:1}
 .wnon .mon{padding-left:calc(var(--pad) + var(--fs)*1.15)!important}
-#cnt{flex:none;display:flex;justify-content:center;gap:6px;padding:4px 8px 6px;flex-wrap:wrap}#cnt:empty{display:none}
+#views .vs{display:none}@media(max-width:560px){#views .vl{display:none}#views .vs{display:inline}#views button{padding-inline:4px}}#detl{overflow-y:auto;margin:10px auto 0;max-width:760px;width:100%;background:var(--card);border-radius:18px;padding:10px 12px;box-shadow:0 2px 10px #0001}#detl h4{margin:2px 4px 6px;font-size:17px;font-weight:900}.dt-it{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:start;padding:8px 10px!important;margin-top:6px;background:var(--bg);min-height:0}.dt-it.past{opacity:.55}.dt-it .dd{display:grid;text-align:center;font-size:20px;font-weight:900;line-height:1.05}.dt-it .dd small{font-size:11px;color:var(--soft);font-weight:800;text-transform:capitalize}.dt-it .dx{display:grid;font-weight:700;line-height:1.3;overflow-wrap:anywhere}.dt-it .dx b{font-weight:900}.dt-it i{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:900;font-size:13px}#cnt{flex:none;display:flex;justify-content:center;gap:6px;padding:4px 8px 6px;flex-wrap:wrap}#cnt:empty{display:none}
 #cnt span{display:flex;align-items:center;gap:5px;background:var(--card);border-radius:99px;padding:3px 10px;font-size:14px;font-weight:800;white-space:nowrap}
 #cnt i{width:10px;height:10px;border-radius:50%}
 #cfg,#rotp{position:fixed;left:0;right:0;bottom:0;z-index:11;background:var(--card);border-radius:20px 20px 0 0;box-shadow:0 -10px 40px #0005;padding:16px 16px calc(16px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .25s;max-height:90dvh;overflow-y:auto}
@@ -253,12 +253,13 @@ main.st-lineas .mon:not(.th){background:transparent!important}
   <h1 class="brand"><button class="logo" id="cfgbtn" aria-label="Configuración"><svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><rect width="512" height="512" rx="112" fill="#f7f6f4"/><path d="M0 112A112 112 0 0 1 112 0H400A112 112 0 0 1 512 112V200H0Z" fill="#4a3428"/><rect x="140" y="40" width="34" height="80" rx="17" fill="#d6cfc6"/><rect x="338" y="40" width="34" height="80" rx="17" fill="#d6cfc6"/><text x="256" y="176" text-anchor="middle" font-size="84" fill="#fff" style="font-family:Nunito,system-ui,sans-serif;font-weight:900">Ekipo ML</text><rect x="56" y="236" width="400" height="58" rx="18" fill="#1a9be8"/><rect x="56" y="318" width="400" height="58" rx="18" fill="#f47a2a"/><rect x="56" y="400" width="400" height="58" rx="18" fill="#3cc84a"/><text x="430" y="278" text-anchor="end" font-size="40" fill="#fff" style="font-family:Nunito,system-ui,sans-serif;font-weight:900">A</text><text x="430" y="360" text-anchor="end" font-size="40" fill="#fff" style="font-family:Nunito,system-ui,sans-serif;font-weight:900">N</text><text x="430" y="442" text-anchor="end" font-size="40" fill="#fff" style="font-family:Nunito,system-ui,sans-serif;font-weight:900">M</text></svg></button><span class="bt">Ekipo ML</span></h1>
   <div class="yr"><button id="prev" aria-label="Anterior">‹</button><button id="yrlbl">2026</button><button id="next" aria-label="Siguiente">›</button><button id="today">Hoy</button><button id="bell" aria-label="Cambios recientes">🔔<span id="bellN" hidden></span></button><button id="addbtn" class="plus" aria-label="Añadir cita">+</button></div>
  </div>
- <div class="seg" id="views"><button data-v="12">Año</button><button data-v="6">6 meses</button><button data-v="4">4 meses</button><button data-v="2">2 meses</button><button data-v="1">1 mes</button></div>
+ <div class="seg" id="views"><button data-v="12">Año</button><button data-v="6"><span class="vl">6 meses</span><span class="vs">6 m</span></button><button data-v="4"><span class="vl">4 meses</span><span class="vs">4 m</span></button><button data-v="2"><span class="vl">2 meses</span><span class="vs">2 m</span></button><button data-v="1"><span class="vl">1 mes</span><span class="vs">Mes</span></button><button data-v="d"><span class="vl">Mes con detalle</span><span class="vs">Detalle</span></button></div>
 </div></header>
 <main id="main"><div class="wrap">
  <div class="sum" id="sum"></div>
  <p class="note" id="hint"></p>
  <div class="grid" id="grid"></div>
+ <div id="detl" hidden></div>
 </div></main>
 <div id="cnt" aria-label="Días de cada uno en los meses que ves"></div>
 <div class="dock" id="dock"><div class="wrap"><div class="seg" id="spanbox"><span class="lbl" style="display:inline">Días seguidos:</span><button data-sp="-1" aria-label="Un día menos">−</button><b id="spn"></b><button data-sp="1" aria-label="Un día más">+</button><button data-spv="5">5</button><button data-spv="7">7</button><button data-spv="10">10</button><button data-spv="15">15</button></div><div class="seg brush" id="brush"></div><div class="seg" id="modes"><button data-m="week">Semanas</button><button data-m="days">Días</button><button data-m="span">Periodo</button><button id="done" class="pri">Listo</button><button id="undo">Deshacer</button></div></div></div>
@@ -279,7 +280,7 @@ main.st-lineas .mon:not(.th){background:transparent!important}
  <div class="top"><button id="cfgback" hidden aria-label="Volver">‹ Atrás</button><h3 id="cfgtitle">Configuración</h3><button id="cfgclose">Cerrar</button></div>
  <p class="cs">Casi todo se guarda solo en este móvil. Los nombres y colores de cada uno se cambian para los tres.</p>
  <div class="cmenu" id="cmenu"><button class="crow" data-go="vista"><span class="ci">📅</span><span class="ct">Vista</span><span class="cv" id="cv-vista"></span><span class="ca">›</span></button><button class="crow" data-go="apar"><span class="ci">🎨</span><span class="ct">Tema y fondo</span><span class="cv" id="cv-apar"></span><span class="ca">›</span></button><button class="crow" data-go="ppl"><span class="ci">👥</span><span class="ct">Personas y colores</span><span class="cv" id="cv-ppl"></span><span class="ca">›</span></button><button class="crow" data-go="rot"><span class="ci">🔄</span><span class="ct">Turnos y rotación</span><span class="cv" id="cv-rot"></span><span class="ca">›</span></button><button class="crow" data-go="most"><span class="ci">👁️</span><span class="ct">Mostrar</span><span class="cv" id="cv-most"></span><span class="ca">›</span></button><button class="crow" data-go="avis"><span class="ci">🔔</span><span class="ct">Avisos</span><span class="cv" id="cv-avis"></span><span class="ca">›</span></button><button class="crow" data-go="seg"><span class="ci">🔒</span><span class="ct">Seguridad</span><span class="cv" id="cv-seg"></span><span class="ca">›</span></button><button class="crow" data-go="dat"><span class="ci">💾</span><span class="ct">Datos</span><span class="cv" id="cv-dat"></span><span class="ca">›</span></button></div><div class="cpg" data-pg="vista" hidden>
- <div class="cl">Vista al abrir</div><div class="seg" data-pk="view"><button data-pv="last">La última</button><button data-pv="12">Año</button><button data-pv="6">6 m</button><button data-pv="4">4 m</button><button data-pv="2">2 m</button><button data-pv="1">1 mes</button></div>
+ <div class="cl">Vista al abrir</div><div class="seg" data-pk="view"><button data-pv="last">La última</button><button data-pv="12">Año</button><button data-pv="6">6 m</button><button data-pv="4">4 m</button><button data-pv="2">2 m</button><button data-pv="1">1 mes</button><button data-pv="d">Mes + citas</button></div>
  <div class="cl">Al abrir, empezar en</div><div class="seg" data-pk="start"><button data-pv="hoy">El mes actual</button><button data-pv="last">Donde lo dejé</button></div>
  <div class="cl">Letra en las franjas</div><div class="seg" data-pk="label"><button data-pv="letra">Letra</button><button data-pv="nombre">Nombre</button><button data-pv="nada">Nada</button></div>
  </div><div class="cpg" data-pg="apar" hidden>
@@ -351,7 +352,7 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
-const APPV='20261220080504';
+const APPV='20261220080821';
 async function checkUpdate(){try{const t=(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(t&&t!==APPV&&!busy()&&sessionStorage.getItem('upd')!==t){sessionStorage.setItem('upd',t);location.replace(location.pathname+'?v='+t)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});setTimeout(checkUpdate,3000);
 let todayK=key(new Date());
@@ -365,7 +366,7 @@ const boot=data=>{
  S=data&&data.weeks?data:null;
  if(!S){try{S=JSON.parse(localStorage.getItem('turnos-v1'))}catch(e){}}
  if(!S||!S.weeks){const n=new Date();S={weeks:seed(),days:{},year:n.getFullYear(),view:innerWidth<700?'1':'2',a:new Date().getFullYear()*12+new Date().getMonth(),half:n.getMonth()<6?0:1,off:n.getMonth(),brush:'M',mode:'week'}}
- if(S.a===undefined){const v=+S.view;S.a=S.year*12+(v===12?0:v===6?(S.half||0)*6:Math.min(S.off||0,12-v))}S.a=align(S.a,+S.view);S.notes??={};S.events??={};S.free??={};S.swaps??={};if(!S.v3){for(const k of Object.keys(S.days))if(S.free[k.slice(0,7)])delete S.days[k];S.v3=1}S.tool='view';if(PF.view!=='last')S.view=PF.view;if(PF.start==='hoy'){const n=new Date();S.a=n.getFullYear()*12+n.getMonth()}else S.a=align(S.a,+S.view);S.people??={};
+ if(S.a===undefined){const v=+S.view;S.a=S.year*12+(v===12?0:v===6?(S.half||0)*6:Math.min(S.off||0,12-v))}S.a=align(S.a,+S.view);S.notes??={};S.events??={};S.free??={};S.swaps??={};if(!S.v3){for(const k of Object.keys(S.days))if(S.free[k.slice(0,7)])delete S.days[k];S.v3=1}S.tool='view';if(PF.view!=='last'){S.det=PF.view==='d';S.view=S.det?'1':PF.view}if(PF.start==='hoy'){const n=new Date();S.a=n.getFullYear()*12+n.getMonth()}else S.a=align(S.a,+S.view);S.people??={};
  lastPub=canon(sharedOf(S));S.hist=[];render();
 };
 const SH=['weeks','days','free','swaps','notes','events','people','rot','log'];
@@ -422,7 +423,7 @@ function months(){const n=+S.view;return [...Array(n)].map((_,i)=>[Math.floor((S
 function label(){const n=+S.view,ms=months(),[y0,m0]=ms[0],[y1,m1]=ms.at(-1);if(n===12&&m0===0)return ''+y0;if(n===1)return MES[m0]+' '+y0;return y0!==y1?`${MES[m0].slice(0,3)} ${String(y0).slice(2)} – ${MES[m1].slice(0,3)} ${String(y1).slice(2)}`:`${MES[m0].slice(0,3)} – ${MES[m1].slice(0,3)} ${y1}`}
 let Lay=null,B=0,scT=0,quiet=false;
 function fit(){const g=document.getElementById('grid'),n=+S.view,gap=n>=6?8:14,tabs=document.getElementById('tools'),dock=document.getElementById('dock');
- const H=Math.max(160,document.getElementById('main').getBoundingClientRect().bottom-g.getBoundingClientRect().top-6),W=g.clientWidth;
+ const dl=document.getElementById('detl'),det=S.det&&n===1;dl.hidden=!det;const HF=Math.max(160,document.getElementById('main').getBoundingClientRect().bottom-g.getBoundingClientRect().top-6),H=det?Math.max(160,Math.round(HF*.6)):HF,W=g.clientWidth;if(det)dl.style.height=(HF-H-10)+'px';
  let best=null;for(const c of[1,2,3,4,6,12]){if(c>n||n%c)continue;const rows=n/c,cw=(W-(c-1)*gap)/c,ch=(H-(rows-1)*gap)/rows,sc=Math.abs(Math.log((cw/ch)/0.95));if(!best||sc<best.sc)best={c,rows,cw,ch,sc}}
  if(Lay&&Lay.n===n&&Lay.W===W&&Lay.c!==best.c&&n%Lay.c===0){const c=Lay.c,rows=n/c;best={c,rows,cw:(W-(c-1)*gap)/c,ch:(H-(rows-1)*gap)/rows}}
  const {c,rows,cw,ch}=best,big=ch>260,pad=Math.max(4,Math.min(14,ch*.035)),tp=big?24:pad,hs=Math.max(8,Math.min(30,ch*.075,cw/12.5)),rg=Math.max(2,Math.min(6,ch*.012));
@@ -432,8 +433,11 @@ function fit(){const g=document.getElementById('grid'),n=+S.view,gap=n>=6?8:14,t
  return Lay={c,rows,ch,gap,stride:ch+gap,n,W}}
 function goTo(){const g=document.getElementById('grid');quiet=true;g.scrollTop=((S.a-B)/Lay.c)*Lay.stride;setTimeout(()=>quiet=false,60)}
 function page(d){const g=document.getElementById('grid');g.scrollBy({top:d*Lay.rows*Lay.stride,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+function drawDet(){const dl=document.getElementById('detl');if(dl.hidden)return;const y=Math.floor(S.a/12),m=((S.a%12)+12)%12,pre=y+'-'+pad(m+1)+'-';
+ const ks=Object.keys(S.events).filter(k=>k.startsWith(pre)&&S.events[k].length).sort();
+ dl.innerHTML=`<h4>Citas de ${MES[m].toLowerCase()}</h4>`+(ks.length?ks.flatMap(k=>S.events[k].map(x=>{const d=parse(k),c=colorOf(d);return `<button class="dt-it${k<todayK?' past':''}" data-dopen="${k}"><span class="dd"><small>${d.toLocaleDateString('es-ES',{weekday:'short'}).replace('.','')}</small>${d.getDate()}</span><span class="dx"><b>${esc(x.t||'Todo el día')}</b>${esc(x.x)}</span>${c?`<i style="background:${P[c].c}" title="Le toca a ${esc(P[c].n)}">${esc(P[c].l)}</i>`:''}</button>`})).join(''):'<p class="cs">No hay citas este mes. Toca un día para añadir una.</p>')}
 function onScrollEnd(){const g=document.getElementById('grid');if(!Lay)return;const row=Math.round(g.scrollTop/Lay.stride);S.a=B+row*Lay.c;S.year=Math.floor(S.a/12);
- document.getElementById('yrlbl').textContent=label();counts();applyTheme();const total=g.children.length/Lay.c;
+ document.getElementById('yrlbl').textContent=label();counts();applyTheme();drawDet();const total=g.children.length/Lay.c;
  if(row<Lay.rows*2||row>total-Lay.rows*3)render();else{const {hist,...x}=S;try{localStorage.setItem('turnos-v1',JSON.stringify(x))}catch(e){}}}
 addEventListener('resize',()=>render());
 
@@ -443,8 +447,8 @@ function render(){S.year=Math.floor(S.a/12);
  applyTheme();counts();
  {const lay=fit(),n=+S.view,c=lay.c;S.a-=((S.a%c)+c)%c;const span=Math.max(12,n*2);B=S.a-span;
   let h='';for(let a=B;a<S.a+span+n;a++)h+=monthHTML(Math.floor(a/12),((a%12)+12)%12);document.getElementById('grid').innerHTML=h;goTo()}
- document.getElementById('yrlbl').textContent=label();
- document.querySelectorAll('#views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.view));drawBell();
+ document.getElementById('yrlbl').textContent=label();drawDet();
+ document.querySelectorAll('#views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===(S.det?'d':S.view)));drawBell();
  document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));
  document.getElementById('brush').innerHTML='<span class="lbl">Pincel</span>'+[...ORDER,''].map(k=>`<button data-b="${k}" aria-pressed="${S.brush===k}"><span class="dot" style="background:${k?P[k].c:'var(--E)'}">${k?P[k].l:'✕'}</span>${k?P[k].n:'Borrar'}</button>`).join('');
  // resumen de días del año
@@ -458,7 +462,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('#more,#morebtn'))doc
  if(S.tool==='freem'&&!e.target.closest('header,.dock,#sheet,button')){const mo=e.target.closest('[data-mon]');if(!mo)return;const f=mo.dataset.mon,mn=MES[+f.slice(5)-1];push();
   if(S.free[f]){delete S.free[f];const y=+f.slice(0,4),mo=+f.slice(5)-1;rotate(monday(new Date(y,mo,1)),new Date(y,11,31));render();toast(mn+' vuelve a la rueda: rotación rehecha desde aquí hasta fin de año')}else{S.free[f]=true;for(const k of Object.keys(S.days))if(k.startsWith(f+'-'))delete S.days[k];render();toast(mn+' vaciado. Ve a Pintar y elige Por días')}return}
  const t=e.target.closest('button,[data-day],.row[data-wk]');if(!t)return;
- if(t.dataset.v){S.view=t.dataset.v;S.a=align(S.a,+S.view);return render()}
+ if(t.dataset.v){const _n=new Date(),_c=_n.getFullYear()*12+_n.getMonth();if(_c>=S.a&&_c<S.a+(+S.view))S.a=_c;S.det=t.dataset.v==='d';S.view=S.det?'1':t.dataset.v;S.a=align(S.a,+S.view);return render()}
  if(t.dataset.sp){S.span=Math.max(1,Math.min(60,(S.span||10)+ +t.dataset.sp));return render()}
  if(t.dataset.spv){S.span=+t.dataset.spv;return render()}
  if(t.dataset.m){S.mode=t.dataset.m;S.tool='paint';return render()}
@@ -580,7 +584,7 @@ cfgEl.addEventListener('click',e=>{const t=e.target.closest('[data-th]'),bg=e.ta
   h+=`</div><div class="leg">${ORDER.map(k=>`<span><i style="background:${P[k].c}"></i>${esc(P[k].n)}</span>`).join('')}</div>`;document.getElementById('print').innerHTML=h;cfgEl.classList.remove('open');setTimeout(()=>window.print(),150);return}
  if(e.target.closest('#cfbak')){const d=new Date();dl.save({filename:`ekipo-ml-copia-${key(d)}.json`,data:new Blob([JSON.stringify(sharedOf(S),null,1)],{type:'application/json'})});return}
  if(e.target.closest('#cfout')){if(sb)sb.auth.signOut().then(()=>location.reload());return}
- if(t){PF.th=t.dataset.th;PF.auto=false}else if(bg){PF.bg=bg.dataset.bg;PF.th='ninguno';PF.auto=false}else if(pv){const pk=pv.closest('[data-pk]').dataset.pk;PF[pk]=pv.dataset.pv;if(pk==='start'||pk==='view'){if(pk==='view'&&PF.view!=='last')S.view=PF.view;const d=new Date(),c=d.getFullYear()*12+d.getMonth();S.a=PF.start==='hoy'?c:align(S.a,+S.view)}}else return;
+ if(t){PF.th=t.dataset.th;PF.auto=false}else if(bg){PF.bg=bg.dataset.bg;PF.th='ninguno';PF.auto=false}else if(pv){const pk=pv.closest('[data-pk]').dataset.pk;PF[pk]=pv.dataset.pv;if(pk==='start'||pk==='view'){if(pk==='view'&&PF.view!=='last'){S.det=PF.view==='d';S.view=S.det?'1':PF.view}const d=new Date(),c=d.getFullYear()*12+d.getMonth();S.a=PF.start==='hoy'?c:align(S.a,+S.view)}}else return;
  savePF();drawCfg();render()});
 let pplT=0;
 cfgEl.addEventListener('input',e=>{const x=e.target,k=x.dataset.pc||x.dataset.pn||x.dataset.pl;if(!k)return;S.people[k]=Object.assign({},S.people[k]||{});
@@ -703,6 +707,7 @@ function openLog(){const l=Array.isArray(S.log)?S.log:[],seen=PF.seen||0,hid=PF.
  document.getElementById('logl').innerHTML=vis.length?vis.slice(0,60).map(([e,i])=>`<div class="lg-row"><button class="lg-it${e.t>seen&&e.by!==PF.me?' new':''}" data-lg="${i}"><i style="background:${e.by?P[e.by].c:'var(--soft)'}">${e.by?esc(P[e.by].l):'?'}</i><small>${e.by?esc(P[e.by].n):'Alguien'} · ${ago(e.t)}</small><span>${e.x.map(esc).join('<br>')}</span></button><button class="lg-x" data-lx="${e.t}" aria-label="Quitar">×</button></div>`).join(''):'<p class="cs">No hay cambios pendientes. Aquí verás lo que vaya cambiando cada uno.</p>';
  PF.seen=Date.now();savePF();drawBell();document.getElementById('logp').classList.add('open')}
 document.getElementById('bell').addEventListener('click',openLog);
+document.getElementById('detl').addEventListener('click',e=>{const b=e.target.closest('[data-dopen]');if(b)openNote(b.dataset.dopen)});
 document.getElementById('logclr').addEventListener('click',()=>{PF.clr=Date.now();PF.hid=[];savePF();openLog()});
 document.getElementById('logclose').addEventListener('click',()=>document.getElementById('logp').classList.remove('open'));
 document.getElementById('logl').addEventListener('click',e=>{const x=e.target.closest('[data-lx]');if(x){PF.hid=(PF.hid||[]).concat(+x.dataset.lx).slice(-200);savePF();openLog();return}const b=e.target.closest('[data-lg]');if(!b)return;const en=S.log[+b.dataset.lg];if(en&&en.k){const d=parse(en.k);S.a=align(d.getFullYear()*12+d.getMonth(),+S.view);document.getElementById('logp').classList.remove('open');render()}});
