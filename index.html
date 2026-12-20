@@ -238,7 +238,7 @@ main.st-lineas .mon:not(.th){background:transparent!important}
 #logp{position:fixed;left:0;right:0;bottom:0;z-index:11;background:var(--card);border-radius:20px 20px 0 0;box-shadow:0 -10px 40px #0005;padding:16px 16px calc(16px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .25s;max-height:85dvh;overflow-y:auto}#logp.open{transform:none}#logp .in2{max-width:640px;margin:0 auto}#logp .top{flex-wrap:nowrap}#logp h3{margin:0;font-size:22px;font-weight:900}#logp button{background:var(--bg)}
 .lg-it{display:grid;grid-template-columns:30px minmax(0,1fr);gap:4px 10px;width:100%;text-align:start;padding:10px 12px!important;margin-top:8px;align-items:start;min-height:0}
 .lg-it i{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:900;font-size:14px;grid-row:span 2}
-.lg-it small{color:var(--soft);font-weight:700}.lg-it span{font-weight:700;line-height:1.35;overflow-wrap:anywhere}.lg-it.new{box-shadow:inset 4px 0 0 #e53935}
+.lg-it small{color:var(--soft);font-weight:700}.lg-it span{font-weight:700;line-height:1.35;overflow-wrap:anywhere}.lg-it.new{box-shadow:inset 4px 0 0 #e53935}.lg-row{position:relative}.lg-row .lg-it{padding-right:46px!important}.lg-x{position:absolute;top:8px;right:6px;width:36px;height:36px;min-height:0!important;padding:0!important;border-radius:50%!important;background:transparent!important;color:var(--soft);font-size:20px;font-weight:900;line-height:1}.lg-x:hover{color:#e53935}
 #whoami{position:fixed;inset:0;z-index:29;background:var(--bg);display:grid;place-items:center;padding:24px}#whoami[hidden]{display:none}#whob{display:grid;gap:10px}#whob button{min-height:56px;font-size:20px;color:#fff}
 @media(max-width:430px){.yr button{padding:0 7px!important}#yrlbl{font-size:15px}#bell{font-size:15px}}
 .cmenu{background:var(--bg);border-radius:16px;overflow:hidden;margin-top:6px}
@@ -333,7 +333,7 @@ main.st-lineas .mon:not(.th){background:transparent!important}
  <p class="cs" style="margin-top:8px">El orden y la duración se guardan para los tres. Si te equivocas, Más → Deshacer.</p>
 </div></div>
 <div id="lock" hidden><div class="lk"><h2>Ekipo ML</h2><p id="lkp">Escribe tu código</p><button id="lkbio2" class="bigbio" hidden>Abrir con Face ID</button><div id="dots"><i></i><i></i><i></i><i></i></div><div class="kp"><button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><span></span><button data-k="0">0</button><button data-k="del" aria-label="Borrar">⌫</button></div><button id="lkbio" hidden style="margin-top:16px;width:100%">Abrir con Face ID o huella</button><button id="lkforgot" class="lnk">He olvidado el código</button></div></div>
-<div id="logp" role="dialog" aria-label="Cambios recientes"><div class="in2"><div class="top"><h3>Cambios recientes</h3><button id="logclose">Cerrar</button></div><div id="logl"></div></div></div>
+<div id="logp" role="dialog" aria-label="Cambios recientes"><div class="in2"><div class="top"><h3>Cambios recientes</h3><span style="display:flex;gap:8px"><button id="logclr" style="white-space:nowrap">Borrar todo</button><button id="logclose">Cerrar</button></span></div><div id="logl"></div></div></div>
 <div id="whoami" hidden><div class="lk"><h2>¿Quién eres?</h2><p>Así tus hermanos sabrán quién ha hecho cada cambio. Solo se pregunta una vez en este móvil.</p><div id="whob"></div></div></div>
 <div id="print" aria-hidden="true"></div>
 <div id="toast" role="status"></div>
@@ -351,7 +351,7 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
-const APPV='20261220012135';
+const APPV='20261220013942';
 async function checkUpdate(){try{const t=(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(t&&t!==APPV&&!busy()&&sessionStorage.getItem('upd')!==t){sessionStorage.setItem('upd',t);location.replace(location.pathname+'?v='+t)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});setTimeout(checkUpdate,3000);
 let todayK=key(new Date());
@@ -698,12 +698,13 @@ function logChanges(prevStr){let a={};try{a=JSON.parse(prevStr||'{}')}catch(e){}
 const unread=()=>(Array.isArray(S.log)?S.log:[]).filter(e=>e.t>(PF.seen||0)&&e.by!==PF.me).length;
 function drawBell(){const n=S?unread():0,el=document.getElementById('bellN');el.hidden=!n;el.textContent=n>9?'9+':n;try{if('setAppBadge' in navigator){n?navigator.setAppBadge(n):navigator.clearAppBadge()}}catch(e){}syncBadge(n)}
 const ago=t=>{const m=Math.round((Date.now()-t)/60000);if(m<1)return 'ahora mismo';if(m<60)return 'hace '+m+' min';const h=Math.round(m/60);if(h<24)return 'hace '+h+' h';const d=new Date(t);return d.toLocaleDateString('es-ES',{day:'numeric',month:'short'})+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
-function openLog(){const l=Array.isArray(S.log)?S.log:[],seen=PF.seen||0;
- document.getElementById('logl').innerHTML=l.length?l.slice(0,60).map((e,i)=>`<button class="lg-it${e.t>seen&&e.by!==PF.me?' new':''}" data-lg="${i}"><i style="background:${e.by?P[e.by].c:'var(--soft)'}">${e.by?esc(P[e.by].l):'?'}</i><small>${e.by?esc(P[e.by].n):'Alguien'} · ${ago(e.t)}</small><span>${e.x.map(esc).join('<br>')}</span></button>`).join(''):'<p class="cs">Todavía no hay cambios. Aquí verás lo que vaya cambiando cada uno.</p>';
+function openLog(){const l=Array.isArray(S.log)?S.log:[],seen=PF.seen||0,hid=PF.hid||[],vis=l.map((e,i)=>[e,i]).filter(([e])=>e.t>(PF.clr||0)&&!hid.includes(e.t));document.getElementById('logclr').hidden=!vis.length;
+ document.getElementById('logl').innerHTML=vis.length?vis.slice(0,60).map(([e,i])=>`<div class="lg-row"><button class="lg-it${e.t>seen&&e.by!==PF.me?' new':''}" data-lg="${i}"><i style="background:${e.by?P[e.by].c:'var(--soft)'}">${e.by?esc(P[e.by].l):'?'}</i><small>${e.by?esc(P[e.by].n):'Alguien'} · ${ago(e.t)}</small><span>${e.x.map(esc).join('<br>')}</span></button><button class="lg-x" data-lx="${e.t}" aria-label="Quitar">×</button></div>`).join(''):'<p class="cs">No hay cambios pendientes. Aquí verás lo que vaya cambiando cada uno.</p>';
  PF.seen=Date.now();savePF();drawBell();document.getElementById('logp').classList.add('open')}
 document.getElementById('bell').addEventListener('click',openLog);
+document.getElementById('logclr').addEventListener('click',()=>{PF.clr=Date.now();PF.hid=[];savePF();openLog()});
 document.getElementById('logclose').addEventListener('click',()=>document.getElementById('logp').classList.remove('open'));
-document.getElementById('logl').addEventListener('click',e=>{const b=e.target.closest('[data-lg]');if(!b)return;const en=S.log[+b.dataset.lg];if(en&&en.k){const d=parse(en.k);S.a=align(d.getFullYear()*12+d.getMonth(),+S.view);document.getElementById('logp').classList.remove('open');render()}});
+document.getElementById('logl').addEventListener('click',e=>{const x=e.target.closest('[data-lx]');if(x){PF.hid=(PF.hid||[]).concat(+x.dataset.lx).slice(-200);savePF();openLog();return}const b=e.target.closest('[data-lg]');if(!b)return;const en=S.log[+b.dataset.lg];if(en&&en.k){const d=parse(en.k);S.a=align(d.getFullYear()*12+d.getMonth(),+S.view);document.getElementById('logp').classList.remove('open');render()}});
 function askWho(){if(PF.me)return;document.getElementById('whob').innerHTML=ORDER.map(k=>`<button data-me="${k}" style="background:${P[k].c}">${esc(P[k].n)}</button>`).join('');document.getElementById('whoami').hidden=false}
 document.getElementById('whob').addEventListener('click',e=>{const b=e.target.closest('[data-me]');if(!b)return;PF.me=b.dataset.me;PF.seen=Date.now();savePF();document.getElementById('whoami').hidden=true;drawBell()});
 
