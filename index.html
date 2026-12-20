@@ -170,7 +170,7 @@ header{padding-top:calc(8px + env(safe-area-inset-top))}
 .ths button{padding:0!important;min-height:0;border:3px solid transparent;overflow:hidden;display:grid;text-align:center}
 .ths button[aria-pressed=true]{border-color:var(--ink)}
 .ths .tp{height:52px;display:grid;place-items:center;font-size:24px}.ths .tn{font-size:13px;padding:3px 2px}
-.tg{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid color-mix(in srgb,var(--line) 30%,transparent);font-weight:800}
+.pbt{display:flex;gap:6px;flex-shrink:0}.tg{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid color-mix(in srgb,var(--line) 30%,transparent);font-weight:800}
 .tg small{display:block;color:var(--soft);font-weight:700;font-size:13px}.tg input{width:26px;height:26px;accent-color:#3cc84a;flex:none}
 body.thm{background:var(--tbg)}body.thm header{background:transparent}body.thm .tabs{background:var(--card)}body.thm .dock{background:var(--card)}
 .mon.th{background:var(--mc)!important;border:var(--mb)!important;color:var(--mi)}
@@ -311,8 +311,8 @@ main.st-lineas .mon:not(.th){background:transparent!important}
  <label class="tg" id="biobox" hidden><span>Abrir con Face ID o huella<small>Si falla, siempre puedes usar el código</small><small id="biomsg" style="color:#e53935"></small></span><button id="biobtn" type="button">Activar</button></label>
  <div class="tg" id="pinchg" hidden><span>Cambiar el código</span><button id="pinedit">Cambiar</button></div>
  </div><div class="cpg" data-pg="dat" hidden>
- <div class="tg"><span>Imprimir o compartir el año<small>Crea una imagen del año que estás viendo. Desde ahí puedes imprimirla, guardarla como PDF o mandarla por WhatsApp</small></span><button id="cfimg">Crear</button></div>
- <div class="tg" id="pcprint"><span>Imprimir desde el ordenador<small>Abre la ventana de imprimir del navegador</small></span><button id="cfpdf">Imprimir</button></div>
+ <div class="tg"><span>Calendario del año en folio<small>El año que estás viendo en una hoja A4 apaisada, con los turnos y las citas</small></span><span class="pbt"><button class="pr-only" data-pr="folio">Imprimir</button><button data-sh="folio">Compartir</button></span></div>
+ <div class="tg"><span>Tarjeta de bolsillo<small>Todo el año en una tarjeta del tamaño de una de crédito, para llevar en la cartera. Sale lista para recortar y doblar, una para cada uno</small></span><span class="pbt"><button class="pr-only" data-pr="tarjeta">Imprimir</button><button data-sh="tarjeta">Compartir</button></span></div>
  <div class="tg"><span>Copia de seguridad<small>Descarga todos los turnos, notas y citas</small></span><button id="cfbak">Descargar</button></div>
  <div class="tg"><span>Cerrar sesión en este móvil</span><button id="cfout">Salir</button></div>
 </div></div></div>
@@ -351,7 +351,7 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
-const APPV='20261220013942';
+const APPV='20261220014602';
 async function checkUpdate(){try{const t=(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(t&&t!==APPV&&!busy()&&sessionStorage.getItem('upd')!==t){sessionStorage.setItem('upd',t);location.replace(location.pathname+'?v='+t)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});setTimeout(checkUpdate,3000);
 let todayK=key(new Date());
@@ -744,30 +744,57 @@ document.getElementById('cfg').addEventListener('click',e=>{const g=e.target.clo
 document.getElementById('cfgbtn').addEventListener('click',()=>cfgGo(''));
 
 // ---- Imagen del año (imprimir / compartir) ----
-function yearCanvas(y){const W=2480,H=1754,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
- const F='Nunito, system-ui, sans-serif',ink='#4a3428',soft='#8d7d73',col={A:getComputedStyle(document.documentElement).getPropertyValue('--A').trim()||'#1a9be8',N:getComputedStyle(document.documentElement).getPropertyValue('--N').trim()||'#f47a2a',M:getComputedStyle(document.documentElement).getPropertyValue('--M').trim()||'#3cc84a'};
- x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle=ink;x.textAlign='center';x.textBaseline='middle';x.font=`900 64px ${F}`;x.fillText('Ekipo ML · '+y,W/2,70);
+const FNT='Nunito, system-ui, sans-serif',INK='#4a3428',SOFT='#8d7d73';
+function colsNow(){const g=k=>getComputedStyle(document.documentElement).getPropertyValue('--'+k).trim();return{A:g('A')||'#1a9be8',N:g('N')||'#f47a2a',M:g('M')||'#3cc84a'}}
+// o: {mf,df,hf,lf,head,row0,lw,r,bw}
+function drawMonth(x,y,m,cx,cy,cw,ch,o,col){
+ if(o.bw){x.strokeStyle='#8a7466';x.lineWidth=o.bw;x.beginPath();x.roundRect(cx,cy,cw,ch,o.r*2);x.stroke()}
+ x.textAlign='center';x.textBaseline='middle';x.fillStyle=INK;x.font=`900 ${o.mf}px ${FNT}`;x.fillText(MES[m].toUpperCase(),cx+cw/2,cy+o.head);
+ const pad=o.pad,lw=o.lw,colW=(cw-2*pad-lw)/7,x0=cx+pad,rowH=(ch-o.row0-pad*.6)/6;x.font=`800 ${o.hf}px ${FNT}`;x.fillStyle=SOFT;'LMXJVSD'.split('').forEach((d,i)=>x.fillText(d,x0+colW*(i+.5),cy+o.row0-o.hf*.85));
+ const first=new Date(y,m,1),last=new Date(y,m+1,0);let r=0;const bh=rowH*.86;
+ for(let wk=monday(first);wk<=last;wk=addD(wk,7),r++){const ry=cy+o.row0+r*rowH,cols=[];for(let i=0;i<7;i++){const d=addD(wk,i);cols.push(d.getMonth()===m?colorOf(d):null)}
+  for(let i=0;i<7;){const c0=cols[i];let j=i;while(j<7&&cols[j]===c0)j++;if(c0){x.fillStyle=col[c0];x.beginPath();x.roundRect(x0+colW*i,ry,colW*(j-i)+(j===7?lw:0),bh,o.r);x.fill()}i=j}
+  const cnt={};cols.forEach(c=>c&&(cnt[c]=(cnt[c]||0)+1));const own=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
+  for(let i=0;i<7;i++){const d=addD(wk,i);if(d.getMonth()!==m)continue;const k=key(d);x.font=`800 ${o.df}px ${FNT}`;
+   if(S.events[k]&&S.events[k].length){x.strokeStyle='#d81b60';x.lineWidth=Math.max(2,o.df/8);x.fillStyle='#fff';x.beginPath();x.arc(x0+colW*(i+.5),ry+bh/2,Math.min(bh,colW)/2-1,0,7);x.fill();x.stroke();x.fillStyle=INK}else x.fillStyle=cols[i]?'#fff':INK;
+   x.fillText(d.getDate(),x0+colW*(i+.5),ry+bh/2+1)}
+  if(lw&&own&&cols[6]){x.fillStyle='#fff';x.font=`900 ${o.lf}px ${FNT}`;x.fillText(P[own].l,x0+colW*7+lw/2,ry+bh/2+1)}}}
+function legend(x,cx,cy,sz,gapX,col,align){x.font=`800 ${sz}px ${FNT}`;x.textBaseline='middle';const ws=ORDER.map(k=>sz*1.5+x.measureText(P[k].n).width);const tot=ws.reduce((a,b)=>a+b,0)+gapX*(ORDER.length-1);let lx=align==='right'?cx-tot:align==='left'?cx:cx-tot/2;
+ ORDER.forEach((k,i)=>{x.fillStyle=col[k];x.beginPath();x.roundRect(lx,cy-sz*.55,sz*1.1,sz*1.1,sz*.25);x.fill();x.fillStyle=INK;x.textAlign='left';x.fillText(P[k].n,lx+sz*1.5,cy+1);lx+=ws[i]+gapX})}
+function yearCanvas(y){const W=2480,H=1754,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),col=colsNow();
+ x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle=INK;x.textAlign='center';x.textBaseline='middle';x.font=`900 64px ${FNT}`;x.fillText('Ekipo ML · '+y,W/2,70);
  const mx=50,top=130,gap=34,cw=(W-2*mx-3*gap)/4,ch=(H-top-110-2*gap)/3;
- for(let m=0;m<12;m++){const cx=mx+(m%4)*(cw+gap),cy=top+Math.floor(m/4)*(ch+gap);
-  x.strokeStyle='#8a7466';x.lineWidth=4;x.beginPath();x.roundRect(cx,cy,cw,ch,26);x.stroke();
-  x.fillStyle=ink;x.font=`900 40px ${F}`;x.fillText(MES[m].toUpperCase(),cx+cw/2,cy+44);
-  const lw=46,colW=(cw-40-lw)/7,x0=cx+20,rowH=(ch-130)/6.3;x.font=`800 26px ${F}`;x.fillStyle=soft;'LMXJVSD'.split('').forEach((d,i)=>x.fillText(d,x0+colW*(i+.5),cy+92));
-  const first=new Date(y,m,1),last=new Date(y,m+1,0);let r=0;
-  for(let wk=monday(first);wk<=last;wk=addD(wk,7),r++){const ry=cy+118+r*rowH,cols=[];for(let i=0;i<7;i++){const d=addD(wk,i);cols.push(d.getMonth()===m?colorOf(d):null)}
-   for(let i=0;i<7;){const c0=cols[i];let j=i;while(j<7&&cols[j]===c0)j++;if(c0){x.fillStyle=col[c0];x.beginPath();x.roundRect(x0+colW*i,ry,colW*(j-i)+(j===7?lw:0),rowH-8,12);x.fill()}i=j}
-   const cnt={};cols.forEach(c=>c&&(cnt[c]=(cnt[c]||0)+1));const own=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
-   for(let i=0;i<7;i++){const d=addD(wk,i);if(d.getMonth()!==m)continue;const k=key(d);x.font=`800 30px ${F}`;
-    if(S.events[k]&&S.events[k].length){x.strokeStyle='#d81b60';x.lineWidth=4;x.fillStyle='#fff';x.beginPath();x.arc(x0+colW*(i+.5),ry+(rowH-8)/2,(rowH-8)/2-1,0,7);x.fill();x.stroke();x.fillStyle=ink}else x.fillStyle=cols[i]?'#fff':ink;
-    x.fillText(d.getDate(),x0+colW*(i+.5),ry+(rowH-8)/2+1)}
-   if(own&&cols[6]){x.fillStyle='#fff';x.font=`900 28px ${F}`;x.fillText(P[own].l,x0+colW*7+lw/2,ry+(rowH-8)/2+1)}}}
- x.font=`800 34px ${F}`;let lx=W/2-ORDER.length*170;ORDER.forEach(k=>{x.fillStyle=col[k];x.beginPath();x.roundRect(lx,H-70,40,40,10);x.fill();x.fillStyle=ink;x.textAlign='left';x.fillText(P[k].n,lx+54,H-49);lx+=340});
+ for(let m=0;m<12;m++)drawMonth(x,y,m,mx+(m%4)*(cw+gap),top+Math.floor(m/4)*(ch+gap),cw,ch,{mf:40,df:30,hf:26,lf:28,head:44,row0:118,pad:20,lw:46,r:12,bw:4},col);
+ legend(x,W/2,H-50,34,90,col,'center');return c}
+// Tarjeta 85x55 mm a ~760 ppp
+const CW=2540,CH=1643;
+function cardFront(y){const c=document.createElement('canvas');c.width=CW;c.height=CH;const x=c.getContext('2d'),col=colsNow();x.fillStyle='#fff';x.fillRect(0,0,CW,CH);
+ x.fillStyle=INK;x.textAlign='left';x.textBaseline='middle';x.font=`900 92px ${FNT}`;x.fillText(y,40,66);legend(x,CW-40,66,52,48,col,'right');
+ const mx=26,top=128,gx=20,gy=12,cw=(CW-2*mx-3*gx)/4,ch=(CH-top-mx-2*gy)/3;
+ for(let m=0;m<12;m++)drawMonth(x,y,m,mx+(m%4)*(cw+gx),top+Math.floor(m/4)*(ch+gy),cw,ch,{mf:50,df:41,hf:30,lf:34,head:34,row0:98,pad:6,lw:40,r:12,bw:0},col);
  return c}
-document.getElementById('cfg').addEventListener('click',async e=>{if(!e.target.closest('#cfimg'))return;const y=Math.floor(S.a/12);toast('Creando la imagen de '+y+'…');
- try{if(document.fonts)await document.fonts.ready}catch(_){}
- const c=yearCanvas(y);c.toBlob(async b=>{const f=new File([b],`ekipo-ml-${y}.png`,{type:'image/png'});
-  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Ekipo ML '+y})}catch(_){}}
-  else dl.save({filename:f.name,data:b})},'image/png')});
-if(isIOS)document.getElementById('pcprint').hidden=true;
+function cardBack(y){const c=document.createElement('canvas');c.width=CW;c.height=CH;const x=c.getContext('2d'),col=colsNow();
+ x.fillStyle='#fbf6ef';x.fillRect(0,0,CW,CH);x.fillStyle='#6b4a36';x.fillRect(0,0,CW,430);
+ x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';x.font=`900 230px ${FNT}`;x.fillText('Ekipo ML',CW/2,225);
+ const bx=330,bw=CW-660,bh=200;ORDER.forEach((k,i)=>{const by=560+i*(bh+60);x.fillStyle=col[k];x.beginPath();x.roundRect(bx,by,bw,bh,60);x.fill();x.fillStyle='#fff';x.font=`900 120px ${FNT}`;x.textAlign='left';x.fillText(P[k].l,bx+70,by+bh/2+4);x.textAlign='center';x.fillText(P[k].n,CW/2,by+bh/2+4)});
+ x.fillStyle=INK;x.font=`900 110px ${FNT}`;x.fillText(y,CW/2,CH-130);return c}
+const blobOf=c=>new Promise(r=>c.toBlob(r,'image/png'));
+async function shareOrSave(c,name){const b=await blobOf(c),f=new File([b],name,{type:'image/png'});
+ if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:name.replace('.png','')});return}catch(e){if(e&&e.name==='AbortError')return}}
+ dl.save({filename:name,data:b})}
+function printHTML(css,body){const f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:1px;height:1px;border:0;opacity:0';document.body.append(f);
+ f.onload=()=>setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(e){toast('No se pudo abrir la impresión')}setTimeout(()=>f.remove(),60000)},250);
+ f.srcdoc=`<!doctype html><html><head><meta charset="utf-8"><title>Ekipo ML</title><style>*{margin:0;padding:0;box-sizing:border-box}html,body{-webkit-print-color-adjust:exact;print-color-adjust:exact}${css}</style></head><body>${body}</body></html>`}
+async function makePrint(kind,share){const y=Math.floor(S.a/12);toast(share?'Preparando…':'Abriendo la impresión…');try{if(document.fonts)await document.fonts.ready}catch(_){}
+ if(kind==='folio'){const c=yearCanvas(y);if(share)return shareOrSave(c,`ekipo-ml-${y}.png`);
+  return printHTML('@page{size:A4 landscape;margin:8mm}img{display:block;width:100%;height:auto;max-height:194mm;object-fit:contain}',`<img src="${c.toDataURL('image/png')}">`)}
+ const fr=cardFront(y);if(share)return shareOrSave(fr,`ekipo-ml-tarjeta-${y}.png`);
+ const bk=cardBack(y).toDataURL('image/png'),fu=fr.toDataURL('image/png');
+ const one=`<div class="cd"><img src="${bk}"><img src="${fu}"></div>`;
+ printHTML('@page{size:A4 portrait;margin:12mm}body{font-family:system-ui,sans-serif;color:#4a3428}p{font-size:10pt;margin:0 0 6mm;text-align:center}.cd{display:flex;width:170mm;height:55mm;margin:0 auto 9mm;outline:.2mm dashed #999;outline-offset:0;position:relative}.cd img{width:85mm;height:55mm;display:block}.cd:after{content:"";position:absolute;left:85mm;top:-4mm;bottom:-4mm;border-left:.3mm dashed #c00}',
+  `<p>Recorta por la línea gris y dobla por la roja. Mejor en papel grueso o cartulina, a tamaño real (100 %, sin "ajustar a la página").</p>${one}${one}${one}`)}
+document.getElementById('cfg').addEventListener('click',e=>{const b=e.target.closest('[data-pr],[data-sh]');if(!b)return;makePrint(b.dataset.pr||b.dataset.sh,!!b.dataset.sh)});
+if(isIOS)document.querySelectorAll('.pr-only').forEach(b=>b.hidden=true);
 function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('on'),2600)}
 function drawEv(){const l=S.events[curK]||[];document.getElementById('evl').innerHTML=l.length?l.map((x,i)=>`<div class="ev-it"><b>${esc(x.t||'—')}</b><span>${esc(x.x)}</span><div class="evb">${dl?`<button data-ics="${i}">Al calendario del móvil</button>`:''}<button data-evdel="${i}">Quitar</button></div></div>`).join(''):'<small>No hay citas este día.</small>'}
 function openCitas(){curM='list';const now=todayK,ks=Object.keys(S.events).filter(k=>k>=now&&S.events[k].length).sort();
