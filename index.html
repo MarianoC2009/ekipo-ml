@@ -311,7 +311,8 @@ main.st-lineas .mon:not(.th){background:transparent!important}
  <label class="tg" id="biobox" hidden><span>Abrir con Face ID o huella<small>Si falla, siempre puedes usar el código</small><small id="biomsg" style="color:#e53935"></small></span><button id="biobtn" type="button">Activar</button></label>
  <div class="tg" id="pinchg" hidden><span>Cambiar el código</span><button id="pinedit">Cambiar</button></div>
  </div><div class="cpg" data-pg="dat" hidden>
- <div class="tg"><span>Imprimir o guardar en PDF<small>El año que estás viendo, en una hoja</small></span><button id="cfpdf">Imprimir</button></div>
+ <div class="tg"><span>Imprimir o compartir el año<small>Crea una imagen del año que estás viendo. Desde ahí puedes imprimirla, guardarla como PDF o mandarla por WhatsApp</small></span><button id="cfimg">Crear</button></div>
+ <div class="tg" id="pcprint"><span>Imprimir desde el ordenador<small>Abre la ventana de imprimir del navegador</small></span><button id="cfpdf">Imprimir</button></div>
  <div class="tg"><span>Copia de seguridad<small>Descarga todos los turnos, notas y citas</small></span><button id="cfbak">Descargar</button></div>
  <div class="tg"><span>Cerrar sesión en este móvil</span><button id="cfout">Salir</button></div>
 </div></div></div>
@@ -350,7 +351,7 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
-const APPV='20261220011627';
+const APPV='20261220012135';
 async function checkUpdate(){try{const t=(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(t&&t!==APPV&&!busy()&&sessionStorage.getItem('upd')!==t){sessionStorage.setItem('upd',t);location.replace(location.pathname+'?v='+t)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});setTimeout(checkUpdate,3000);
 let todayK=key(new Date());
@@ -740,6 +741,32 @@ function cfgSum(){const V={last:'La última',12:'Año',6:'6 meses',4:'4 meses',2
  set('most',[PF.fest&&'Festivos',PF.wn&&'Nº semana',PF.count&&'Contador'].filter(Boolean).join(', ')||'');set('rot',S&&S.rot?((S.rot.u==='d'?S.rot.n+' días':S.rot.n===1?'1 semana':S.rot.n+' semanas')):'')}
 document.getElementById('cfg').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){cfgGo(g.dataset.go);return}if(e.target.closest('#cfgback'))cfgGo('')});
 document.getElementById('cfgbtn').addEventListener('click',()=>cfgGo(''));
+
+// ---- Imagen del año (imprimir / compartir) ----
+function yearCanvas(y){const W=2480,H=1754,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ const F='Nunito, system-ui, sans-serif',ink='#4a3428',soft='#8d7d73',col={A:getComputedStyle(document.documentElement).getPropertyValue('--A').trim()||'#1a9be8',N:getComputedStyle(document.documentElement).getPropertyValue('--N').trim()||'#f47a2a',M:getComputedStyle(document.documentElement).getPropertyValue('--M').trim()||'#3cc84a'};
+ x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle=ink;x.textAlign='center';x.textBaseline='middle';x.font=`900 64px ${F}`;x.fillText('Ekipo ML · '+y,W/2,70);
+ const mx=50,top=130,gap=34,cw=(W-2*mx-3*gap)/4,ch=(H-top-110-2*gap)/3;
+ for(let m=0;m<12;m++){const cx=mx+(m%4)*(cw+gap),cy=top+Math.floor(m/4)*(ch+gap);
+  x.strokeStyle='#8a7466';x.lineWidth=4;x.beginPath();x.roundRect(cx,cy,cw,ch,26);x.stroke();
+  x.fillStyle=ink;x.font=`900 40px ${F}`;x.fillText(MES[m].toUpperCase(),cx+cw/2,cy+44);
+  const lw=46,colW=(cw-40-lw)/7,x0=cx+20,rowH=(ch-130)/6.3;x.font=`800 26px ${F}`;x.fillStyle=soft;'LMXJVSD'.split('').forEach((d,i)=>x.fillText(d,x0+colW*(i+.5),cy+92));
+  const first=new Date(y,m,1),last=new Date(y,m+1,0);let r=0;
+  for(let wk=monday(first);wk<=last;wk=addD(wk,7),r++){const ry=cy+118+r*rowH,cols=[];for(let i=0;i<7;i++){const d=addD(wk,i);cols.push(d.getMonth()===m?colorOf(d):null)}
+   for(let i=0;i<7;){const c0=cols[i];let j=i;while(j<7&&cols[j]===c0)j++;if(c0){x.fillStyle=col[c0];x.beginPath();x.roundRect(x0+colW*i,ry,colW*(j-i)+(j===7?lw:0),rowH-8,12);x.fill()}i=j}
+   const cnt={};cols.forEach(c=>c&&(cnt[c]=(cnt[c]||0)+1));const own=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
+   for(let i=0;i<7;i++){const d=addD(wk,i);if(d.getMonth()!==m)continue;const k=key(d);x.font=`800 30px ${F}`;
+    if(S.events[k]&&S.events[k].length){x.strokeStyle='#d81b60';x.lineWidth=4;x.fillStyle='#fff';x.beginPath();x.arc(x0+colW*(i+.5),ry+(rowH-8)/2,(rowH-8)/2-1,0,7);x.fill();x.stroke();x.fillStyle=ink}else x.fillStyle=cols[i]?'#fff':ink;
+    x.fillText(d.getDate(),x0+colW*(i+.5),ry+(rowH-8)/2+1)}
+   if(own&&cols[6]){x.fillStyle='#fff';x.font=`900 28px ${F}`;x.fillText(P[own].l,x0+colW*7+lw/2,ry+(rowH-8)/2+1)}}}
+ x.font=`800 34px ${F}`;let lx=W/2-ORDER.length*170;ORDER.forEach(k=>{x.fillStyle=col[k];x.beginPath();x.roundRect(lx,H-70,40,40,10);x.fill();x.fillStyle=ink;x.textAlign='left';x.fillText(P[k].n,lx+54,H-49);lx+=340});
+ return c}
+document.getElementById('cfg').addEventListener('click',async e=>{if(!e.target.closest('#cfimg'))return;const y=Math.floor(S.a/12);toast('Creando la imagen de '+y+'…');
+ try{if(document.fonts)await document.fonts.ready}catch(_){}
+ const c=yearCanvas(y);c.toBlob(async b=>{const f=new File([b],`ekipo-ml-${y}.png`,{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:'Ekipo ML '+y})}catch(_){}}
+  else dl.save({filename:f.name,data:b})},'image/png')});
+if(isIOS)document.getElementById('pcprint').hidden=true;
 function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('on'),2600)}
 function drawEv(){const l=S.events[curK]||[];document.getElementById('evl').innerHTML=l.length?l.map((x,i)=>`<div class="ev-it"><b>${esc(x.t||'—')}</b><span>${esc(x.x)}</span><div class="evb">${dl?`<button data-ics="${i}">Al calendario del móvil</button>`:''}<button data-evdel="${i}">Quitar</button></div></div>`).join(''):'<small>No hay citas este día.</small>'}
 function openCitas(){curM='list';const now=todayK,ks=Object.keys(S.events).filter(k=>k>=now&&S.events[k].length).sort();
