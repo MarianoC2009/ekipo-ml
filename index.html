@@ -296,8 +296,9 @@ main.st-lineas .mon:not(.th){background:transparent!important}
  <h4>Tú</h4><div class="seg" data-pk="me"><button data-pv="A">Agustín</button><button data-pv="N">Natalia</button><button data-pv="M">Mariano</button></div><p class="cs">Para que en "Cambios recientes" se vea quién ha hecho cada cambio.</p>
  <h4>Avisos</h4>
  <label class="tg"><span>Avisarme en este móvil cuando alguien cambie algo<small id="pushhint">Te llega un aviso y sale el número en el icono, aunque la app esté cerrada</small></span><input type="checkbox" id="cfpush"></label>
- <div id="citabox"><div class="cl">Recordarme las citas de mamá</div><div class="seg" id="cflead"><button data-lead="0">No</button><button data-lead="1">1 h antes</button><button data-lead="3">3 h antes</button><button data-lead="24">1 día antes</button><button data-lead="48">2 días antes</button></div>
- <div class="seg" id="cfscope" style="margin-top:6px"><button data-scope="mine">Solo si me toca ese día</button><button data-scope="all">Todas las citas</button></div><p class="cs">Las citas sin hora cuentan como a las 9:00. Necesitas tener los avisos activados.</p></div>
+ <div id="citabox"><div class="cl">Recordarme las citas de mamá</div><p class="cs" style="margin:0 0 6px">Elige uno o varios: te avisará cada vez (así se repite).</p><div class="seg" id="cflead"></div>
+ <div class="rin"><input type="number" id="ldn" min="1" max="999" value="30" aria-label="Cantidad" style="width:5em"><select id="ldu" aria-label="Unidad"><option value="1">minutos</option><option value="60">horas</option><option value="1440">días</option></select><button id="ldadd">Añadir aviso</button></div>
+ <div class="seg" id="cfscope" style="margin-top:6px"><button data-scope="mine">Solo si me toca ese día</button><button data-scope="all">Todas las citas</button></div><p class="cs">Las citas sin hora cuentan como a las 9:00. Necesitas tener los avisos activados. El sonido es el de las notificaciones del iPhone: Ajustes → Notificaciones → Ekipo ML → Sonidos.</p></div>
  <h4>Seguridad</h4>
  <div class="cl">Contraseña de la familia</div><p class="cs">Cambia para los tres. A los móviles donde ya habéis entrado no les vuelve a pedir nada; solo se pide en un móvil nuevo o tras cerrar sesión.</p>
  <div class="rin"><input type="password" id="pw0" placeholder="Contraseña actual" autocomplete="current-password" aria-label="Contraseña actual"><input type="password" id="pw1" placeholder="Nueva contraseña" autocomplete="new-password" aria-label="Nueva contraseña"><input type="password" id="pw2" placeholder="Repítela" autocomplete="new-password" aria-label="Repite la contraseña"><button id="pwok">Cambiar</button></div><p class="cs" id="pwmsg" role="status"></p>
@@ -345,7 +346,7 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
-const APPV='20261220010155';
+const APPV='20261220010844';
 async function checkUpdate(){try{const t=(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(t&&t!==APPV&&!busy()&&sessionStorage.getItem('upd')!==t){sessionStorage.setItem('upd',t);location.replace(location.pathname+'?v='+t)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});setTimeout(checkUpdate,3000);
 let todayK=key(new Date());
@@ -511,7 +512,7 @@ function doSwap(sa,sb){const a=parse(sa),b=parse(sb),wa=S.weeks[sa],wb=S.weeks[s
 
 // ---- Configuración de este móvil (no se comparte) ----
 const isoW=d=>{const t=new Date(d.getFullYear(),d.getMonth(),d.getDate()+3),j=new Date(t.getFullYear(),0,4);return 1+Math.round(((t-j)/864e5-3+((j.getDay()+6)%7))/7)};
-const PF=Object.assign({lead:24,scope:'mine',th:'ninguno',auto:false,count:true,wn:false,fest:false,view:'last',start:'last',label:'letra',style:'papel',shape:'redonda',size:'m',bg:'arena',mode:'auto'},(()=>{try{return JSON.parse(localStorage.getItem('ekipo-prefs'))||{}}catch(e){return{}}})());
+const PF=Object.assign({leads:[1440],scope:'mine',th:'ninguno',auto:false,count:true,wn:false,fest:false,view:'last',start:'last',label:'letra',style:'papel',shape:'redonda',size:'m',bg:'arena',mode:'auto'},(()=>{try{return JSON.parse(localStorage.getItem('ekipo-prefs'))||{}}catch(e){return{}}})());
 const savePF=()=>{try{localStorage.setItem('ekipo-prefs',JSON.stringify(PF))}catch(e){}};
 const pat=(em,bg,sz=70,op=.35)=>{const t=em.map((e,i)=>`<text x="${[14,48,30,60][i%4]}" y="${[20,34,58,64][i%4]}" font-size="16" opacity="${op}" text-anchor="middle">${e}</text>`).join('');return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${sz}' height='${sz}'>${t}</svg>`)}") 0 0/${sz}px ${sz}px,${bg}`};
 const TH={
@@ -709,7 +710,7 @@ async function fn(body){if(!sb)throw new Error('sin conexión');const {data,erro
 async function pushOn(){if(!('serviceWorker' in navigator)||!('PushManager' in window)){toast(isIOS&&!standalone?'Primero añade la app a la pantalla de inicio y ábrela desde el icono':'Este móvil no permite avisos');return false}
  const perm=await Notification.requestPermission();if(perm!=='granted'){toast('Sin permiso para avisos. Actívalo en los ajustes del móvil');return false}
  try{const reg=swReg||await navigator.serviceWorker.ready;const {key}=await fn({action:'key'});
-  const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(key)});await fn({action:'sub',sub:sub.toJSON(),who:PF.me||'',lead:PF.lead,scope:PF.scope});
+  const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(key)});await fn({action:'sub',sub:sub.toJSON(),who:PF.me||'',lead:0,scope:(PF.scope||'mine')+';'+(PF.leads||[1440]).join(',')});
   PF.push=true;PF.ep=sub.endpoint;savePF();toast('Avisos activados en este móvil');return true}catch(e){toast('No se pudieron activar los avisos todavía');return false}}
 async function pushOff(){try{const reg=swReg||await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();if(sub){await fn({action:'unsub',endpoint:sub.endpoint}).catch(()=>{});await sub.unsubscribe()}}catch(e){}PF.push=false;PF.ep='';savePF();toast('Avisos desactivados en este móvil')}
 function notifyOthers(en){if(!sb||!en)return;const who=en.by?P[en.by].n:'Alguien';fn({action:'send',title:`${who} ha cambiado Ekipo ML`,body:en.x.slice(0,3).join('\n')+(en.x.length>3?'\n…':''),by:en.by||'',except:PF.ep||'',k:en.k||''}).catch(()=>{})}
@@ -717,10 +718,13 @@ async function syncBadge(n){try{const reg=swReg||(navigator.serviceWorker&&await
 document.getElementById('cfg').addEventListener('change',async e=>{if(e.target.id!=='cfpush')return;e.target.disabled=true;const ok=e.target.checked?await pushOn():(await pushOff(),false);e.target.checked=!!PF.push&&ok!==false&&e.target.checked;e.target.disabled=false});
 document.getElementById('cfgbtn').addEventListener('click',()=>{document.getElementById('cfpush').checked=!!PF.push;document.getElementById('pushhint').textContent=isIOS&&!standalone?'En iPhone, primero añade la app a la pantalla de inicio y ábrela desde el icono':'Te llega un aviso y sale el número en el icono, aunque la app esté cerrada'});
 
-async function resubPrefs(){if(!PF.push)return;try{const reg=swReg||await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();if(sub)await fn({action:'sub',sub:sub.toJSON(),who:PF.me||'',lead:PF.lead,scope:PF.scope})}catch(e){}}
-function drawCita(){document.querySelectorAll('#cflead button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.lead===+PF.lead));document.querySelectorAll('#cfscope button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.scope===PF.scope))}
+async function resubPrefs(){if(!PF.push)return;try{const reg=swReg||await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();if(sub)await fn({action:'sub',sub:sub.toJSON(),who:PF.me||'',lead:0,scope:(PF.scope||'mine')+';'+(PF.leads||[]).join(',')})}catch(e){}}
+const LP=[15,60,180,1440,2880];const fmtL2=m=>m%1440===0?(m/1440===1?'1 día':m/1440+' días'):m%60===0?(m/60===1?'1 hora':m/60+' horas'):m+' min';
+function drawCita(){if(!Array.isArray(PF.leads))PF.leads=PF.lead?[PF.lead*60]:[1440];const all=[...new Set([...LP,...PF.leads])].sort((a,b)=>a-b);
+ document.getElementById('cflead').innerHTML=`<button data-lead="0" aria-pressed="${!PF.leads.length}">Ninguno</button>`+all.map(m=>`<button data-lead="${m}" aria-pressed="${PF.leads.includes(m)}">${fmtL2(m)} antes</button>`).join('');
+ document.querySelectorAll('#cfscope button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.scope===PF.scope))}
 document.getElementById('cfg').addEventListener('click',e=>{const l=e.target.closest('[data-lead]'),sc=e.target.closest('[data-scope]'),me=e.target.closest('[data-pk="me"] [data-pv]');
- if(l)PF.lead=+l.dataset.lead;else if(sc)PF.scope=sc.dataset.scope;else if(!me)return;savePF();drawCita();setTimeout(resubPrefs,50);if((l||sc)&&!PF.push)toast('Activa también "Avisarme en este móvil" para recibirlos')});
+ if(l){const m=+l.dataset.lead;if(!m)PF.leads=[];else PF.leads=PF.leads.includes(m)?PF.leads.filter(x=>x!==m):[...PF.leads,m].slice(-6)}else if(e.target.id==='ldadd'){const m=Math.round((parseFloat(document.getElementById('ldn').value)||0)*+document.getElementById('ldu').value);if(m>0&&m<=60*24*30&&!PF.leads.includes(m))PF.leads=[...PF.leads,m].slice(-6);else return}else if(sc)PF.scope=sc.dataset.scope;else if(!me)return;savePF();drawCita();setTimeout(resubPrefs,50);if((l||sc||e.target.id==='ldadd')&&!PF.push)toast('Activa también "Avisarme en este móvil" para recibirlos')});
 document.getElementById('cfgbtn').addEventListener('click',drawCita);
 function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('on'),2600)}
 function drawEv(){const l=S.events[curK]||[];document.getElementById('evl').innerHTML=l.length?l.map((x,i)=>`<div class="ev-it"><b>${esc(x.t||'—')}</b><span>${esc(x.x)}</span><div class="evb">${dl?`<button data-ics="${i}">Al calendario del móvil</button>`:''}<button data-evdel="${i}">Quitar</button></div></div>`).join(''):'<small>No hay citas este día.</small>'}

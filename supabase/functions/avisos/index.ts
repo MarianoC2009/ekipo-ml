@@ -55,15 +55,20 @@ Deno.serve(async (req) => {
         if (at < now || at > now + 8 * 86400000) continue;
         const owner = ownerOf(data, day);
         for (const s of subs || []) {
-          const lead = Number(s.lead ?? 24);
-          if (!lead) continue;
-          if ((s.scope || 'mine') === 'mine' && s.who && owner && s.who !== owner) continue;
-          if (now < at - lead * 3600000) continue;
-          const key = `${s.endpoint}|${day}|${ev.t || ''}|${ev.x}|${lead}`.slice(0, 900);
+          // scope = "mine;1440,60" → solo mis días; avisos 1 día y 1 hora antes (minutos)
+          const [sc, ls] = String(s.scope || 'mine').split(';');
+          const leads = ls !== undefined ? ls.split(',').map(Number).filter((n) => n > 0) : (Number(s.lead ?? 24) ? [Number(s.lead ?? 24) * 60] : []);
+          if (sc === 'mine' && s.who && owner && s.who !== owner) continue;
+          // el aviso más cercano ya alcanzado (no repetir los anteriores si se activó tarde)
+          const due = leads.filter((m) => now >= at - m * 60000).sort((a, b) => a - b)[0];
+          if (!due) continue;
+          const key = `${s.endpoint}|${day}|${ev.t || ''}|${ev.x}|${due}`.slice(0, 900);
           const { error } = await db.from('push_sent').insert({ k: key });
           if (error) continue; // ya avisado
+          const left = Math.max(1, Math.round((at - now) / 60000));
+          const falta = left >= 1440 ? `en ${Math.round(left / 1440)} día(s)` : left >= 60 ? `en ${Math.round(left / 60)} h` : `en ${left} min`;
           const [y, m, d] = day.split('-');
-          const body = `${ev.x}\n${Number(d)}/${Number(m)}${ev.t ? ' a las ' + ev.t : ''}${owner ? ' · le toca a ' + NAMES[owner] : ''}`;
+          const body = `${ev.x} · ${falta}\n${Number(d)}/${Number(m)}${ev.t ? ' a las ' + ev.t : ''}${owner ? ' · le toca a ' + NAMES[owner] : ''}`;
           await webpush.sendNotification(s.sub, JSON.stringify({ title: '📅 Cita de mamá', body, k: day })).then(() => sent++)
             .catch(async (e: { statusCode?: number }) => {
               if (e.statusCode === 404 || e.statusCode === 410) await db.from('push_subs').delete().eq('endpoint', s.endpoint);
