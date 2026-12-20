@@ -351,7 +351,7 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
-const APPV='20261220073000';
+const APPV='20261220073201';
 async function checkUpdate(){try{const t=(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(t&&t!==APPV&&!busy()&&sessionStorage.getItem('upd')!==t){sessionStorage.setItem('upd',t);location.replace(location.pathname+'?v='+t)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});setTimeout(checkUpdate,3000);
 let todayK=key(new Date());
@@ -440,7 +440,7 @@ function render(){S.year=Math.floor(S.a/12);
  const main=document.getElementById('main');
  syncP();main.className=(PF.wn?'wnon ':'')+'st-'+PF.style+' v-'+S.view+(S.mode==='days'||S.mode==='span'?' mode-days':'')+' '+S.tool;document.getElementById('dock').classList.toggle('span',S.mode==='span');S.span??=10;document.getElementById('spn').textContent=S.span;document.querySelectorAll('[data-spv]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.spv===S.span));document.getElementById('dock').hidden=S.tool!=='paint';document.querySelectorAll('#tools button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===S.tool||(b.id==='emptyb'&&S.tool==='freey')));const eb=document.getElementById('emptyb');eb.innerHTML=S.tool==='freey'?'Vaciar año ⇄':S.tool==='rot'?'Toca la semana desde la que quieres rehacer la rotación. Seguirá el turno de la semana anterior hasta final de año (los meses vaciados se saltan).':S.tool==='freem'?'Vaciar mes ⇄':'Vaciar';
  applyTheme();counts();
- {const lay=fit(),n=+S.view,c=lay.c;if(n===12&&PF.start!=='hoy')S.a-=((S.a%c)+c)%c;const span=Math.max(12,n*2);B=S.a-span;
+ {const lay=fit(),n=+S.view,c=lay.c;if(n===12)S.a-=((S.a%c)+c)%c;const span=Math.max(12,n*2);B=S.a-span;
   let h='';for(let a=B;a<S.a+span+n;a++)h+=monthHTML(Math.floor(a/12),((a%12)+12)%12);document.getElementById('grid').innerHTML=h;goTo()}
  document.getElementById('yrlbl').textContent=label();
  document.querySelectorAll('#views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.view));drawBell();
