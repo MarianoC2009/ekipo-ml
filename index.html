@@ -125,7 +125,7 @@ main{padding:10px 10px 0!important}
 .row{margin-bottom:var(--rg)!important;height:var(--rh)!important}.row.hd{height:auto!important}
 .band{border-radius:calc(var(--rh)*.28)}
 .w{font-size:calc(var(--fs)*1.15)!important}
-#grid{display:grid;overflow-y:auto;overflow-x:hidden;scroll-snap-type:y mandatory;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-y}#grid::-webkit-scrollbar{display:none}#grid .mon{scroll-snap-align:start;scroll-snap-stop:normal}
+#grid{display:grid;overflow-y:auto;overflow-x:hidden;scroll-snap-type:y mandatory;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-y}#grid::-webkit-scrollbar{display:none}@media (pointer:fine){#grid{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--line) 60%,transparent) transparent}#grid::-webkit-scrollbar{display:block;width:10px}#grid::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--line) 60%,transparent);border-radius:9px}}#grid .mon{scroll-snap-align:start;scroll-snap-stop:normal}
 
 
 html{height:100%}body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
@@ -351,7 +351,7 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
-const APPV='20261220073201';
+const APPV='20261220074108';
 async function checkUpdate(){try{const t=(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(t&&t!==APPV&&!busy()&&sessionStorage.getItem('upd')!==t){sessionStorage.setItem('upd',t);location.replace(location.pathname+'?v='+t)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});setTimeout(checkUpdate,3000);
 let todayK=key(new Date());
@@ -424,11 +424,12 @@ let Lay=null,B=0,scT=0,quiet=false;
 function fit(){const g=document.getElementById('grid'),n=+S.view,gap=n>=6?8:14,tabs=document.getElementById('tools'),dock=document.getElementById('dock');
  const H=Math.max(160,document.getElementById('main').getBoundingClientRect().bottom-g.getBoundingClientRect().top-6),W=g.clientWidth;
  let best=null;for(const c of[1,2,3,4,6,12]){if(c>n||n%c)continue;const rows=n/c,cw=(W-(c-1)*gap)/c,ch=(H-(rows-1)*gap)/rows,sc=Math.abs(Math.log((cw/ch)/0.95));if(!best||sc<best.sc)best={c,rows,cw,ch,sc}}
+ if(Lay&&Lay.n===n&&Lay.W===W&&Lay.c!==best.c&&n%Lay.c===0){const c=Lay.c,rows=n/c;best={c,rows,cw:(W-(c-1)*gap)/c,ch:(H-(rows-1)*gap)/rows}}
  const {c,rows,cw,ch}=best,big=ch>260,pad=Math.max(4,Math.min(14,ch*.035)),tp=big?24:pad,hs=Math.max(8,Math.min(30,ch*.075,cw/12.5)),rg=Math.max(2,Math.min(6,ch*.012));
  const rh=Math.max(8,Math.min((ch-tp-pad-hs*1.5-6*rg)/6.7,cw/8*1.5)),sf={s:.86,m:1,l:1.16}[PF.size]||1,fs=Math.max(7,Math.min(rh*.55*sf,cw/8*.48*sf,cw/8*.56,24*sf)),lwf=PF.label==='nombre'?2.5:PF.label==='nada'?.5:1.7;
  Object.assign(g.style,{height:H+'px',gridTemplateColumns:`repeat(${c},minmax(0,1fr))`,gridAutoRows:ch+'px',rowGap:gap+'px',columnGap:gap+'px',scrollPaddingTop:'0px'});
  for(const[k,v]of Object.entries({'--rh':rh+'px','--fs':fs+'px','--hs':hs+'px','--lw':(fs*lwf)+'px','--br':PF.shape==='pastilla'?(rh/2)+'px':PF.shape==='recta'?'2px':(rh*.28)+'px','--rg':rg+'px','--pad':pad+'px','--tp':tp+'px','--tape':big?'block':'none'}))g.style.setProperty(k,v);
- return Lay={c,rows,ch,gap,stride:ch+gap}}
+ return Lay={c,rows,ch,gap,stride:ch+gap,n,W}}
 function goTo(){const g=document.getElementById('grid');quiet=true;g.scrollTop=((S.a-B)/Lay.c)*Lay.stride;setTimeout(()=>quiet=false,60)}
 function page(d){const g=document.getElementById('grid');g.scrollBy({top:d*Lay.rows*Lay.stride,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
 function onScrollEnd(){const g=document.getElementById('grid');if(!Lay)return;const row=Math.round(g.scrollTop/Lay.stride);S.a=B+row*Lay.c;S.year=Math.floor(S.a/12);
@@ -837,7 +838,7 @@ function paintAt(x,y){const el=document.elementFromPoint(x,y);if(!el)return;
  const row=el.closest('.row[data-wk]');if(!row||done.has(row.dataset.wk))return;const k=row.dataset.wk;done.add(k);
  if(S.brush)S.weeks[k]=S.brush;else delete S.weeks[k];const m=parse(k);for(let i=0;i<7;i++){const d=new Date(m.getFullYear(),m.getMonth(),m.getDate()+i),dk=key(d);delete S.days[dk];if(S.brush&&S.free[mk(d)])S.days[dk]=S.brush}refresh([k])}
 // Pintar: solo con toques; deslizar el dedo siempre mueve el calendario
-{const g=document.getElementById('grid');g.addEventListener('scroll',()=>{if(quiet)return;clearTimeout(scT);scT=setTimeout(onScrollEnd,140)},{passive:true})}
+{const g=document.getElementById('grid');let wT=0,wD=0;g.addEventListener('wheel',e=>{if(e.ctrlKey||!Lay||Math.abs(e.deltaY)<Math.abs(e.deltaX))return;e.preventDefault();if(Math.abs(e.deltaY)<4)return;const d=Math.sign(e.deltaY),now=Date.now();if(d===wD&&now-wT<380){wT=now;return}wT=now;wD=d;g.scrollBy({top:d*Lay.stride,behavior:'smooth'})},{passive:false});g.addEventListener('scroll',()=>{if(quiet)return;clearTimeout(scT);scT=setTimeout(onScrollEnd,140)},{passive:true})}
 addEventListener('keydown',e=>{if(!e.target.closest('input,textarea')){if(e.key==='ArrowDown'||e.key==='PageDown'){page(1);e.preventDefault()}if(e.key==='ArrowUp'||e.key==='PageUp'){page(-1);e.preventDefault()}}if((e.ctrlKey||e.metaKey)&&e.key==='z'){document.getElementById('undo').click();e.preventDefault()}});
 boot(null);startSync();
 }
