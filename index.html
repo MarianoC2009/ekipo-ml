@@ -351,7 +351,7 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
-const APPV='20261220072434';
+const APPV='20261220073000';
 async function checkUpdate(){try{const t=(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(t&&t!==APPV&&!busy()&&sessionStorage.getItem('upd')!==t){sessionStorage.setItem('upd',t);location.replace(location.pathname+'?v='+t)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});setTimeout(checkUpdate,3000);
 let todayK=key(new Date());
@@ -579,7 +579,7 @@ cfgEl.addEventListener('click',e=>{const t=e.target.closest('[data-th]'),bg=e.ta
   h+=`</div><div class="leg">${ORDER.map(k=>`<span><i style="background:${P[k].c}"></i>${esc(P[k].n)}</span>`).join('')}</div>`;document.getElementById('print').innerHTML=h;cfgEl.classList.remove('open');setTimeout(()=>window.print(),150);return}
  if(e.target.closest('#cfbak')){const d=new Date();dl.save({filename:`ekipo-ml-copia-${key(d)}.json`,data:new Blob([JSON.stringify(sharedOf(S),null,1)],{type:'application/json'})});return}
  if(e.target.closest('#cfout')){if(sb)sb.auth.signOut().then(()=>location.reload());return}
- if(t){PF.th=t.dataset.th;PF.auto=false}else if(bg){PF.bg=bg.dataset.bg;PF.th='ninguno';PF.auto=false}else if(pv){PF[pv.closest('[data-pk]').dataset.pk]=pv.dataset.pv}else return;
+ if(t){PF.th=t.dataset.th;PF.auto=false}else if(bg){PF.bg=bg.dataset.bg;PF.th='ninguno';PF.auto=false}else if(pv){const pk=pv.closest('[data-pk]').dataset.pk;PF[pk]=pv.dataset.pv;if(pk==='start'||pk==='view'){if(pk==='view'&&PF.view!=='last')S.view=PF.view;const d=new Date(),c=d.getFullYear()*12+d.getMonth();S.a=PF.start==='hoy'?c:align(S.a,+S.view)}}else return;
  savePF();drawCfg();render()});
 let pplT=0;
 cfgEl.addEventListener('input',e=>{const x=e.target,k=x.dataset.pc||x.dataset.pn||x.dataset.pl;if(!k)return;S.people[k]=Object.assign({},S.people[k]||{});
