@@ -241,6 +241,10 @@ main.st-lineas .mon:not(.th){background:transparent!important}
 .lg-it small{color:var(--soft);font-weight:700}.lg-it span{font-weight:700;line-height:1.35;overflow-wrap:anywhere}.lg-it.new{box-shadow:inset 4px 0 0 #e53935}
 #whoami{position:fixed;inset:0;z-index:29;background:var(--bg);display:grid;place-items:center;padding:24px}#whoami[hidden]{display:none}#whob{display:grid;gap:10px}#whob button{min-height:56px;font-size:20px;color:#fff}
 @media(max-width:430px){.yr button{padding:0 7px!important}#yrlbl{font-size:15px}#bell{font-size:15px}}
+.cmenu{background:var(--bg);border-radius:16px;overflow:hidden;margin-top:6px}
+.crow{display:grid;grid-template-columns:34px minmax(0,1fr) auto 14px;align-items:center;gap:10px;width:100%;text-align:start;background:none!important;border-radius:0!important;min-height:54px;padding:0 14px!important;border-top:1px solid color-mix(in srgb,var(--line) 25%,transparent)!important}
+.crow:first-child{border-top:0!important}.ci{font-size:20px;text-align:center}.ct{font-weight:800;font-size:17px}.cv{color:var(--soft);font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:9em}.ca{color:var(--soft);font-size:20px}
+.cpg[hidden],#cfg.sub .cmenu,#cfg.sub>.in2>.cs{display:none}#cfgback{min-height:38px;padding:0 10px}#cfg .top{align-items:center;gap:8px}#cfgtitle{flex:1}
 </style>
 </head>
 <body>
@@ -272,13 +276,13 @@ main.st-lineas .mon:not(.th){background:transparent!important}
  <div class="seg acts"><button id="swok" class="pri">Guardar</button><button id="swcancel">Cancelar</button><button id="revert">Deshacer este cambio</button><button id="unmark">Quitar solo la marca</button><button id="back">Ver todos los cambios</button></div>
 </div></div>
 <div id="cfg" role="dialog" aria-label="Configuración"><div class="in2">
- <div class="top"><h3>Configuración</h3><button id="cfgclose">Cerrar</button></div>
+ <div class="top"><button id="cfgback" hidden aria-label="Volver">‹ Atrás</button><h3 id="cfgtitle">Configuración</h3><button id="cfgclose">Cerrar</button></div>
  <p class="cs">Casi todo se guarda solo en este móvil. Los nombres y colores de cada uno se cambian para los tres.</p>
- <h4>Vista</h4>
+ <div class="cmenu" id="cmenu"><button class="crow" data-go="vista"><span class="ci">📅</span><span class="ct">Vista</span><span class="cv" id="cv-vista"></span><span class="ca">›</span></button><button class="crow" data-go="apar"><span class="ci">🎨</span><span class="ct">Tema y fondo</span><span class="cv" id="cv-apar"></span><span class="ca">›</span></button><button class="crow" data-go="ppl"><span class="ci">👥</span><span class="ct">Personas y colores</span><span class="cv" id="cv-ppl"></span><span class="ca">›</span></button><button class="crow" data-go="rot"><span class="ci">🔄</span><span class="ct">Turnos y rotación</span><span class="cv" id="cv-rot"></span><span class="ca">›</span></button><button class="crow" data-go="most"><span class="ci">👁️</span><span class="ct">Mostrar</span><span class="cv" id="cv-most"></span><span class="ca">›</span></button><button class="crow" data-go="avis"><span class="ci">🔔</span><span class="ct">Avisos</span><span class="cv" id="cv-avis"></span><span class="ca">›</span></button><button class="crow" data-go="seg"><span class="ci">🔒</span><span class="ct">Seguridad</span><span class="cv" id="cv-seg"></span><span class="ca">›</span></button><button class="crow" data-go="dat"><span class="ci">💾</span><span class="ct">Datos</span><span class="cv" id="cv-dat"></span><span class="ca">›</span></button></div><div class="cpg" data-pg="vista" hidden>
  <div class="cl">Vista al abrir</div><div class="seg" data-pk="view"><button data-pv="last">La última</button><button data-pv="12">Año</button><button data-pv="6">6 m</button><button data-pv="4">4 m</button><button data-pv="2">2 m</button><button data-pv="1">1 mes</button></div>
  <div class="cl">Al abrir, empezar en</div><div class="seg" data-pk="start"><button data-pv="hoy">El mes actual</button><button data-pv="last">Donde lo dejé</button></div>
  <div class="cl">Letra en las franjas</div><div class="seg" data-pk="label"><button data-pv="letra">Letra</button><button data-pv="nombre">Nombre</button><button data-pv="nada">Nada</button></div>
- <h4>Apariencia</h4>
+ </div><div class="cpg" data-pg="apar" hidden>
  <div class="cl">Modo</div><div class="seg" data-pk="mode"><button data-pv="auto">Automático</button><button data-pv="light">Claro</button><button data-pv="dark">Oscuro</button></div>
  <div class="cl">Tema de temporada</div><p class="cs">Cambia el fondo, el marco de los meses y los adornos. Manda sobre el fondo.</p>
  <div class="ths" id="ths"></div>
@@ -287,30 +291,30 @@ main.st-lineas .mon:not(.th){background:transparent!important}
  <div class="cl">Estilo de los meses</div><div class="seg" data-pk="style"><button data-pv="papel">Papel con cinta</button><button data-pv="plano">Plano</button><button data-pv="lineas">Solo líneas</button></div>
  <div class="cl">Forma de las franjas</div><div class="seg" data-pk="shape"><button data-pv="redonda">Redondeadas</button><button data-pv="pastilla">Pastilla</button><button data-pv="recta">Rectas</button></div>
  <div class="cl">Tamaño de letra</div><div class="seg" data-pk="size"><button data-pv="s">Pequeña</button><button data-pv="m">Normal</button><button data-pv="l">Grande</button></div>
- <h4>Personas y colores</h4><p class="cs">Nombre, letra y color de cada uno. Se cambia en los móviles de los tres.</p><div id="ppl"></div>
- <h4>Mostrar</h4>
+ </div><div class="cpg" data-pg="ppl" hidden><h4>Tú</h4><div class="seg" data-pk="me"><button data-pv="A">Agustín</button><button data-pv="N">Natalia</button><button data-pv="M">Mariano</button></div><p class="cs">Para que en "Cambios recientes" se vea quién ha hecho cada cambio.</p>
+ <h4>Los tres</h4><p class="cs">Nombre, letra y color de cada uno. Se cambia en los móviles de los tres.</p><div id="ppl"></div>
+ </div><div class="cpg" data-pg="rot" hidden><div class="tg"><span>Orden, duración y periodo<small>Aplicar la rueda a un mes, a un periodo o al año</small></span><button id="cfrot">Configurar</button></div>
+ </div><div class="cpg" data-pg="most" hidden>
  <label class="tg"><span>Festivos de la Comunidad Valenciana<small>Punto rojo en el día. Los locales de cada pueblo no salen.</small></span><input type="checkbox" id="cffest"></label>
  <label class="tg"><span>Números de semana<small>A la izquierda de cada semana</small></span><input type="checkbox" id="cfwn"></label>
  <label class="tg"><span>Contador de días de cada uno<small>En los meses que estás viendo</small></span><input type="checkbox" id="cfcount"></label>
- <h4>Rotación</h4><div class="tg"><span>Orden, duración y periodo<small>Aplicar la rueda a un mes, a un periodo o al año</small></span><button id="cfrot">Configurar</button></div>
- <h4>Tú</h4><div class="seg" data-pk="me"><button data-pv="A">Agustín</button><button data-pv="N">Natalia</button><button data-pv="M">Mariano</button></div><p class="cs">Para que en "Cambios recientes" se vea quién ha hecho cada cambio.</p>
- <h4>Avisos</h4>
+ </div><div class="cpg" data-pg="avis" hidden>
  <label class="tg"><span>Avisarme en este móvil cuando alguien cambie algo<small id="pushhint">Te llega un aviso y sale el número en el icono, aunque la app esté cerrada</small></span><input type="checkbox" id="cfpush"></label>
  <div id="citabox"><div class="cl">Recordarme las citas de mamá</div><p class="cs" style="margin:0 0 6px">Elige uno o varios: te avisará cada vez (así se repite).</p><div class="seg" id="cflead"></div>
  <div class="rin"><input type="number" id="ldn" min="1" max="999" value="30" aria-label="Cantidad" style="width:5em"><select id="ldu" aria-label="Unidad"><option value="1">minutos</option><option value="60">horas</option><option value="1440">días</option></select><button id="ldadd">Añadir aviso</button></div>
  <div class="seg" id="cfscope" style="margin-top:6px"><button data-scope="mine">Solo si me toca ese día</button><button data-scope="all">Todas las citas</button></div><p class="cs">Las citas sin hora cuentan como a las 9:00. Necesitas tener los avisos activados. El sonido es el de las notificaciones del iPhone: Ajustes → Notificaciones → Ekipo ML → Sonidos.</p></div>
- <h4>Seguridad</h4>
+ </div><div class="cpg" data-pg="seg" hidden>
  <div class="cl">Contraseña de la familia</div><p class="cs">Cambia para los tres. A los móviles donde ya habéis entrado no les vuelve a pedir nada; solo se pide en un móvil nuevo o tras cerrar sesión.</p>
  <div class="rin"><input type="password" id="pw0" placeholder="Contraseña actual" autocomplete="current-password" aria-label="Contraseña actual"><input type="password" id="pw1" placeholder="Nueva contraseña" autocomplete="new-password" aria-label="Nueva contraseña"><input type="password" id="pw2" placeholder="Repítela" autocomplete="new-password" aria-label="Repite la contraseña"><button id="pwok">Cambiar</button></div><p class="cs" id="pwmsg" role="status"></p>
  <label class="tg"><span>Pedir código al abrir en este móvil<small>Un código de 4 cifras solo para este móvil, por si alguien coge tu teléfono</small></span><input type="checkbox" id="cflock"></label>
  <div class="rin" id="pinbox" hidden><input type="password" inputmode="numeric" maxlength="4" pattern="[0-9]*" id="pin1" placeholder="Código (4 cifras)" aria-label="Código de 4 cifras"><input type="password" inputmode="numeric" maxlength="4" pattern="[0-9]*" id="pin2" placeholder="Repítelo" aria-label="Repite el código"><button id="pinok">Guardar código</button></div>
  <label class="tg" id="biobox" hidden><span>Abrir con Face ID o huella<small>Si falla, siempre puedes usar el código</small><small id="biomsg" style="color:#e53935"></small></span><button id="biobtn" type="button">Activar</button></label>
  <div class="tg" id="pinchg" hidden><span>Cambiar el código</span><button id="pinedit">Cambiar</button></div>
- <h4>Datos</h4>
+ </div><div class="cpg" data-pg="dat" hidden>
  <div class="tg"><span>Imprimir o guardar en PDF<small>El año que estás viendo, en una hoja</small></span><button id="cfpdf">Imprimir</button></div>
  <div class="tg"><span>Copia de seguridad<small>Descarga todos los turnos, notas y citas</small></span><button id="cfbak">Descargar</button></div>
  <div class="tg"><span>Cerrar sesión en este móvil</span><button id="cfout">Salir</button></div>
-</div></div>
+</div></div></div>
 <div id="rotp" role="dialog" aria-label="Configurar rotación"><div class="in2">
  <div class="top"><h3>Rotación</h3><button id="rclose">Cancelar</button></div>
  <h4>Orden de la rueda</h4><div id="rord"></div>
@@ -346,7 +350,7 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
-const APPV='20261220010844';
+const APPV='20261220011627';
 async function checkUpdate(){try{const t=(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(t&&t!==APPV&&!busy()&&sessionStorage.getItem('upd')!==t){sessionStorage.setItem('upd',t);location.replace(location.pathname+'?v='+t)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});setTimeout(checkUpdate,3000);
 let todayK=key(new Date());
@@ -726,6 +730,16 @@ function drawCita(){if(!Array.isArray(PF.leads))PF.leads=PF.lead?[PF.lead*60]:[1
 document.getElementById('cfg').addEventListener('click',e=>{const l=e.target.closest('[data-lead]'),sc=e.target.closest('[data-scope]'),me=e.target.closest('[data-pk="me"] [data-pv]');
  if(l){const m=+l.dataset.lead;if(!m)PF.leads=[];else PF.leads=PF.leads.includes(m)?PF.leads.filter(x=>x!==m):[...PF.leads,m].slice(-6)}else if(e.target.id==='ldadd'){const m=Math.round((parseFloat(document.getElementById('ldn').value)||0)*+document.getElementById('ldu').value);if(m>0&&m<=60*24*30&&!PF.leads.includes(m))PF.leads=[...PF.leads,m].slice(-6);else return}else if(sc)PF.scope=sc.dataset.scope;else if(!me)return;savePF();drawCita();setTimeout(resubPrefs,50);if((l||sc||e.target.id==='ldadd')&&!PF.push)toast('Activa también "Avisarme en este móvil" para recibirlos')});
 document.getElementById('cfgbtn').addEventListener('click',drawCita);
+
+// ---- Menú de configuración por apartados ----
+const CT={vista:'Vista',apar:'Tema y fondo',ppl:'Personas y colores',rot:'Turnos y rotación',most:'Mostrar',avis:'Avisos',seg:'Seguridad',dat:'Datos'};
+function cfgGo(k){const c=document.getElementById('cfg');c.classList.toggle('sub',!!k);document.querySelectorAll('.cpg').forEach(p=>p.hidden=p.dataset.pg!==k);document.getElementById('cfgback').hidden=!k;document.getElementById('cfgtitle').textContent=k?CT[k]:'Configuración';c.scrollTop=0;if(!k)cfgSum()}
+function cfgSum(){const V={last:'La última',12:'Año',6:'6 meses',4:'4 meses',2:'2 meses',1:'1 mes'};const set=(k,t)=>{const e=document.getElementById('cv-'+k);if(e)e.textContent=t};
+ set('vista',V[PF.view]||'');set('apar',PF.auto?'Según la época':PF.th!=='ninguno'?(TH[PF.th]||{}).n||'':(BGS.find(x=>x[1]===PF.bg)||[0,0,PF.bg==='foto'?'Foto propia':''])[2]);
+ set('ppl',PF.me?'Soy '+P[PF.me].n:'');set('avis',PF.push?'Activados':'Apagados');set('seg',localStorage.getItem('ekipo-pin')?(localStorage.getItem('ekipo-bio')?'Código y Face ID':'Con código'):'Sin código');
+ set('most',[PF.fest&&'Festivos',PF.wn&&'Nº semana',PF.count&&'Contador'].filter(Boolean).join(', ')||'');set('rot',S&&S.rot?((S.rot.u==='d'?S.rot.n+' días':S.rot.n===1?'1 semana':S.rot.n+' semanas')):'')}
+document.getElementById('cfg').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){cfgGo(g.dataset.go);return}if(e.target.closest('#cfgback'))cfgGo('')});
+document.getElementById('cfgbtn').addEventListener('click',()=>cfgGo(''));
 function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('on'),2600)}
 function drawEv(){const l=S.events[curK]||[];document.getElementById('evl').innerHTML=l.length?l.map((x,i)=>`<div class="ev-it"><b>${esc(x.t||'—')}</b><span>${esc(x.x)}</span><div class="evb">${dl?`<button data-ics="${i}">Al calendario del móvil</button>`:''}<button data-evdel="${i}">Quitar</button></div></div>`).join(''):'<small>No hay citas este día.</small>'}
 function openCitas(){curM='list';const now=todayK,ks=Object.keys(S.events).filter(k=>k>=now&&S.events[k].length).sort();
