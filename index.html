@@ -175,7 +175,7 @@ header{padding-top:calc(8px + env(safe-area-inset-top))}
 #plform label,.plf{display:grid;gap:4px;font-size:13px;font-weight:900;color:var(--soft);margin-top:10px}#plform input{font:inherit;font-weight:800;color:var(--ink);background:var(--bg);border:2px solid color-mix(in srgb,var(--line) 35%,transparent);border-radius:12px;padding:9px 12px;font-size:16px;width:100%}
 .pl2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .plopts,.plcols,.pldays{display:flex;gap:8px;flex-wrap:wrap}
-.plopts button{display:grid!important;justify-items:center;gap:0;padding:6px 10px!important;font-size:11px;border:2px solid transparent!important;min-height:0}.plopts button svg{width:38px;height:22px}.plopts button[aria-pressed=true]{border-color:var(--ink)!important}
+.plopts{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(68px,1fr))}.plopts button{display:grid!important;justify-items:center;gap:0;padding:6px 4px!important;font-size:11px;border:2px solid transparent!important;min-height:0}.plopts button svg{width:38px;height:22px}.plopts button[aria-pressed=true]{border-color:var(--ink)!important}
 .plcols button{width:34px;height:34px;min-height:0;border-radius:50%!important;padding:0!important;background:var(--c)!important;border:3px solid transparent!important;box-shadow:0 0 0 1px #0003}.plcols button[aria-pressed=true]{border-color:var(--ink)!important}
 .plq{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.plq>div{border-radius:12px;padding:6px;text-align:center;font-weight:900;color:var(--ink);background:color-mix(in srgb,var(--c) 22%,transparent);border-top:5px solid var(--c)}
 .plq .qq{display:flex;justify-content:center;align-items:center;gap:6px;font-size:18px;margin-top:2px}.plq .qq button{width:34px;height:34px;min-height:0;padding:0!important;background:var(--card)!important}
@@ -371,6 +371,7 @@ main.st-lineas .mon:not(.th){background:transparent!important}
   <div class="pl2"><label>Dosis<input id="pfdose" placeholder="Ej.: 20 mg"></label><label>Para qué es<input id="pfwhy" placeholder="Opcional"></label></div>
   <div class="plf"><span>Forma</span><div id="pfshape" class="plopts"></div></div>
   <div class="plf"><span>Color</span><div id="pfcol" class="plcols"></div></div>
+  <div class="plf" id="pfcol2w" hidden><span>Color de la otra mitad</span><div id="pfcol2" class="plcols"></div></div>
   <div class="plf"><span>Cuánta en cada toma</span><div id="pfq" class="plq"></div></div>
   <div class="plf"><span>Qué días</span><div id="pfdays" class="pldays"></div></div>
   <label class="plf">Notas<input id="pfnote" placeholder="Ej.: con la cena, no partir…"></label>
@@ -395,7 +396,7 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
-const APPV='20261220144808';
+const APPV='20261220152238';
 async function checkUpdate(){try{const t=(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(t&&t!==APPV&&!busy()&&sessionStorage.getItem('upd')!==t){sessionStorage.setItem('upd',t);location.replace(location.pathname+'?v='+t)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});setTimeout(checkUpdate,3000);
 let todayK=key(new Date());
@@ -795,34 +796,52 @@ document.getElementById('cfg').addEventListener('click',e=>{const g=e.target.clo
 document.getElementById('cfgbtn').addEventListener('click',()=>cfgGo(''));
 
 // ---- Pastillero ----
-const PLC=['#ffffff','#f3e6b5','#f6a5c0','#9fd0f5','#f7b267','#b9e4a8','#d7c2f0','#e85d5d','#8d6e63'],PLT=[['m','Mañana','var(--tm)'],['t','Tarde','var(--tt)'],['n','Noche','var(--tn)']],PLD=['L','M','X','J','V','S','D'],PLDL=['lunes','martes','miércoles','jueves','viernes','sábados','domingos'];
+const PLC=['#ffffff','#f3e6b5','#ffe066','#f7b267','#f6a5c0','#e85d5d','#9fd0f5','#3d6fd1','#b9e4a8','#4caf50','#d7c2f0','#8d6e63','#9e9e9e','#37474f'],PLT=[['m','Mañana','var(--tm)'],['t','Tarde','var(--tt)'],['n','Noche','var(--tn)']],PLD=['L','M','X','J','V','S','D'],PLDL=['lunes','martes','miércoles','jueves','viernes','sábados','domingos'];
 const meds=()=>Array.isArray(S.meds)?S.meds:(S.meds=[]),takenO=()=>(S.taken&&typeof S.taken==='object'&&!Array.isArray(S.taken))?S.taken:(S.taken={});
 const qs=v=>v===0.5?'½':v%1?Math.floor(v)+'½':String(v);
-function pillSvg(sh,c){const st='#8a7466';if(sh==='cap')return `<svg viewBox="0 0 48 28"><rect x="3" y="5" width="42" height="18" rx="9" fill="#fff" stroke="${st}" stroke-width="2"/><path d="M24 5h12a9 9 0 0 1 0 18H24z" fill="${c}" stroke="${st}" stroke-width="2"/></svg>`;
- if(sh==='oval')return `<svg viewBox="0 0 48 28"><ellipse cx="24" cy="14" rx="20" ry="10" fill="${c}" stroke="${st}" stroke-width="2"/><path d="M10 14h28" stroke="${st}" stroke-width="1.5" opacity=".5"/></svg>`;
- if(sh==='half')return `<svg viewBox="0 0 48 28"><path d="M24 3a11 11 0 0 0 0 22z" fill="${c}" stroke="${st}" stroke-width="2"/></svg>`;
- return `<svg viewBox="0 0 48 28"><circle cx="24" cy="14" r="11" fill="${c}" stroke="${st}" stroke-width="2"/><path d="M14 14h20" stroke="${st}" stroke-width="1.5" opacity=".5"/></svg>`}
+function pillSvg(sh,c,c2){const st='#8a7466',S2=`stroke="${st}" stroke-width="2"`,ln=(d)=>`<path d="${d}" stroke="${st}" stroke-width="1.5" opacity=".5" fill="none"/>`,W='<svg viewBox="0 0 48 28">';c2=c2||'#ffffff';
+ switch(sh){
+ case 'cap':return W+`<path d="M24 5H12a9 9 0 0 0 0 18h12z" fill="${c2}" ${S2}/><path d="M24 5h12a9 9 0 0 1 0 18H24z" fill="${c}" ${S2}/></svg>`;
+ case 'perla':return W+`<ellipse cx="24" cy="14" rx="16" ry="10" fill="${c}" fill-opacity=".85" ${S2}/><ellipse cx="18" cy="10" rx="5" ry="2.5" fill="#fff" opacity=".7"/></svg>`;
+ case 'oval':return W+`<ellipse cx="24" cy="14" rx="20" ry="10" fill="${c}" ${S2}/>${ln('M10 14h28')}</svg>`;
+ case 'oblongo':return W+`<rect x="4" y="6" width="40" height="16" rx="8" fill="${c}" ${S2}/>${ln('M24 6v16')}</svg>`;
+ case 'ranurado':return W+`<circle cx="24" cy="14" r="11" fill="${c}" ${S2}/><path d="M13 14h22" stroke="${st}" stroke-width="2.2"/></svg>`;
+ case 'gragea':return W+`<circle cx="24" cy="14" r="11" fill="${c}" ${S2}/><ellipse cx="20" cy="10" rx="4.5" ry="2.5" fill="#fff" opacity=".75"/></svg>`;
+ case 'tri':return W+`<path d="M24 3l12 21H12z" fill="${c}" ${S2} stroke-linejoin="round"/></svg>`;
+ case 'rombo':return W+`<path d="M24 2l14 12-14 12-14-12z" fill="${c}" ${S2} stroke-linejoin="round"/></svg>`;
+ case 'cuad':return W+`<rect x="13" y="3" width="22" height="22" rx="5" fill="${c}" ${S2}/></svg>`;
+ case 'penta':return W+`<path d="M24 2l12 9-4.5 14h-15L12 11z" fill="${c}" ${S2} stroke-linejoin="round"/></svg>`;
+ case 'half':return W+`<path d="M24 3a11 11 0 0 0 0 22z" fill="${c}" ${S2}/></svg>`;
+ case 'cuarto':return W+`<path d="M24 14V3a11 11 0 0 0-11 11z" fill="${c}" ${S2}/></svg>`;
+ case 'sobre':return W+`<rect x="10" y="3" width="28" height="22" rx="2" fill="${c}" ${S2}/><path d="M10 8h28" stroke="${st}" stroke-width="1.5" stroke-dasharray="2 2"/></svg>`;
+ case 'gotas':return W+`<path d="M24 3c5 7 8 11 8 15a8 8 0 0 1-16 0c0-4 3-8 8-15z" fill="${c}" ${S2}/></svg>`;
+ case 'jarabe':return W+`<path d="M20 2h8v5l3 3v15H17V10l3-3z" fill="${c}" ${S2} stroke-linejoin="round"/><rect x="19" y="13" width="10" height="7" rx="1" fill="#fff" opacity=".8"/></svg>`;
+ case 'parche':return W+`<rect x="8" y="4" width="32" height="20" rx="6" fill="${c}" ${S2}/><rect x="16" y="9" width="16" height="10" rx="3" fill="#fff" opacity=".6"/></svg>`;
+ case 'inhal':return W+`<rect x="17" y="2" width="12" height="17" rx="4" fill="${c}" ${S2}/><path d="M12 17h18a2 2 0 0 1 2 2v5H14a2 2 0 0 1-2-2z" fill="${c}" ${S2}/></svg>`;
+ case 'iny':return W+`<path d="M6 14h28M34 10v8M38 14h6M10 10v8" stroke="${st}" stroke-width="2"/><rect x="12" y="9" width="20" height="10" rx="2" fill="${c}" ${S2}/></svg>`;
+ default:return W+`<circle cx="24" cy="14" r="11" fill="${c}" ${S2}/></svg>`}}
+const PLSH=[['round','Redondo'],['ranurado','Ranurado'],['gragea','Gragea'],['oval','Ovalado'],['oblongo','Oblongo'],['cuad','Cuadrado'],['tri','Triangular'],['rombo','Rombo'],['penta','Pentágono'],['half','Media'],['cuarto','Cuarto'],['cap','Cápsula'],['perla','Perla'],['sobre','Sobre'],['gotas','Gotas'],['jarabe','Jarabe'],['parche','Parche'],['inhal','Inhalador'],['iny','Inyección']];
 let plW=monday(new Date()),plE=null,plF=null;
 const plOn=(m,k,i)=>(m.q||{})[k]>0&&(!m.days||!m.days.length||m.days.includes(i));
 function plDraw(){const pp=document.getElementById('pillp');const L=meds(),tk=takenO(),tod=key(new Date());
  const end=addD(plW,6);document.getElementById('plwl').textContent=`${plW.getDate()} ${MES[plW.getMonth()].slice(0,3).toLowerCase()} – ${end.getDate()} ${MES[end.getMonth()].slice(0,3).toLowerCase()}`;
  let h='<span></span>'+PLD.map((d,i)=>{const dd=addD(plW,i);return `<span class="dh${key(dd)===tod?' hoy':''}">${d}<small>${dd.getDate()}</small></span>`}).join('');
  for(const [k,n,c] of PLT){h+=`<span class="rl" style="--c:${c};${k==='m'?'color:#4a3428':''}">${n}</span>`;for(let i=0;i<7;i++){const dk=key(addD(plW,i)),ps=L.filter(m=>plOn(m,k,i));
-  h+=`<button class="plcell${dk===tod?' hoy':''}${tk[dk+'|'+k]?' dada':''}" style="--c:${c}" data-pt="${k}${i}" aria-label="${n} del ${PLDL[i].replace(/s$/,'')}">${ps.map(m=>`<span class="plp">${pillSvg(m.q[k]===0.5?'half':m.sh,m.c)}<small>${m.q[k]>1?qs(m.q[k])+'× ':''}${esc((m.com||'').split(' ')[0])}</small></span>`).join('')}</button>`}}
+  h+=`<button class="plcell${dk===tod?' hoy':''}${tk[dk+'|'+k]?' dada':''}" style="--c:${c}" data-pt="${k}${i}" aria-label="${n} del ${PLDL[i].replace(/s$/,'')}">${ps.map(m=>`<span class="plp">${pillSvg(m.q[k]===0.5&&!/cap|perla|sobre|gotas|jarabe|parche|inhal|iny/.test(m.sh)?'half':m.sh,m.c,m.c2)}<small>${m.q[k]>1?qs(m.q[k])+'× ':''}${esc((m.com||'').split(' ')[0])}</small></span>`).join('')}</button>`}}
  document.getElementById('plbox').innerHTML=h;
- document.getElementById('plmeds').innerHTML=L.length?L.map(m=>`<button class="plmed" data-pm="${m.id}">${pillSvg(m.sh,m.c)}<span><b>${esc(m.com)}${m.dose?' '+esc(m.dose):''}</b><span class="pa">${esc(m.act||'')}${m.why?' · '+esc(m.why):''}</span><span class="plsc">${PLT.filter(([k])=>(m.q||{})[k]>0).map(([k,n,c])=>`<i class="${k==='m'?'m':''}" style="--c:${c}">${n} ${qs(m.q[k])}</i>`).join('')}<em>${m.days&&m.days.length&&m.days.length<7?'Solo '+m.days.map(i=>PLDL[i]).join(', '):'Todos los días'}</em></span>${m.note?`<span class="pa">${esc(m.note)}</span>`:''}</span><span style="color:var(--soft);font-weight:900">›</span></button>`).join(''):'<p class="cs">Todavía no hay medicación. Pulsa "+ Añadir" para poner la primera pastilla.</p>';
+ document.getElementById('plmeds').innerHTML=L.length?L.map(m=>`<button class="plmed" data-pm="${m.id}">${pillSvg(m.sh,m.c,m.c2)}<span><b>${esc(m.com)}${m.dose?' '+esc(m.dose):''}</b><span class="pa">${esc(m.act||'')}${m.why?' · '+esc(m.why):''}</span><span class="plsc">${PLT.filter(([k])=>(m.q||{})[k]>0).map(([k,n,c])=>`<i class="${k==='m'?'m':''}" style="--c:${c}">${n} ${qs(m.q[k])}</i>`).join('')}<em>${m.days&&m.days.length&&m.days.length<7?'Solo '+m.days.map(i=>PLDL[i]).join(', '):'Todos los días'}</em></span>${m.note?`<span class="pa">${esc(m.note)}</span>`:''}</span><span style="color:var(--soft);font-weight:900">›</span></button>`).join(''):'<p class="cs">Todavía no hay medicación. Pulsa "+ Añadir" para poner la primera pastilla.</p>';
  pp.querySelector('#plmain').hidden=false;document.getElementById('pltoma').hidden=true;document.getElementById('plform').hidden=true;document.getElementById('pladd').hidden=false;pp.querySelector('h3').textContent='Pastillero'}
 function plToma(k,i){const L=meds(),dk=key(addD(plW,i)),t=PLT.find(x=>x[0]===k),ps=L.filter(m=>plOn(m,k,i)),tk=takenO(),dn=tk[dk+'|'+k];const d=addD(plW,i);
  document.getElementById('plmain').hidden=true;const el=document.getElementById('pltoma');el.hidden=false;document.getElementById('pladd').hidden=true;
  document.querySelector('#pillp h3').textContent=`${t[1]} · ${d.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'short'})}`;
- el.innerHTML=(ps.length?ps.map(m=>`<div class="plsi">${pillSvg(m.q[k]===0.5?'half':m.sh,m.c)}<span><b>${esc(m.com)}${m.dose?' '+esc(m.dose):''}</b><span>${esc(m.act||'')}${m.note?' · '+esc(m.note):''}</span></span><span class="q">${qs(m.q[k])}</span></div>`).join(''):'<p class="cs">No hay nada en esta toma.</p>')+
+ el.innerHTML=(ps.length?ps.map(m=>`<div class="plsi">${pillSvg(m.q[k]===0.5&&!/cap|perla|sobre|gotas|jarabe|parche|inhal|iny/.test(m.sh)?'half':m.sh,m.c,m.c2)}<span><b>${esc(m.com)}${m.dose?' '+esc(m.dose):''}</b><span>${esc(m.act||'')}${m.note?' · '+esc(m.note):''}</span></span><span class="q">${qs(m.q[k])}</span></div>`).join(''):'<p class="cs">No hay nada en esta toma.</p>')+
   (ps.length?`<button class="pldone" data-pdone="${dk}|${k}">${dn?'Desmarcar (la dio '+esc(dn.by?P[dn.by].n:'alguien')+')':'Marcar como dada'}</button>`:'')+'<button id="plback" style="width:100%;margin-top:8px">‹ Volver al pastillero</button>'}
 function plForm(m){plE=m?m.id:null;plF=m?JSON.parse(JSON.stringify(m)):{sh:'round',c:'#ffffff',q:{m:0,t:0,n:0},days:[]};
  document.getElementById('plmain').hidden=true;document.getElementById('pltoma').hidden=true;document.getElementById('pladd').hidden=true;const f=document.getElementById('plform');f.hidden=false;
  document.querySelector('#pillp h3').textContent=m?'Cambiar medicamento':'Nuevo medicamento';
  for(const [id,k] of [['pfcom','com'],['pfact','act'],['pfdose','dose'],['pfwhy','why'],['pfnote','note']])document.getElementById(id).value=plF[k]||'';
  document.getElementById('pfdel').hidden=!m;plFormDraw();document.getElementById('pillp').scrollTop=0}
-function plFormDraw(){document.getElementById('pfshape').innerHTML=[['round','Redonda'],['oval','Alargada'],['cap','Cápsula']].map(([s,n])=>`<button type="button" data-psh="${s}" aria-pressed="${plF.sh===s}">${pillSvg(s,plF.c)}${n}</button>`).join('');
+function plFormDraw(){document.getElementById('pfshape').innerHTML=PLSH.map(([s,n])=>`<button type="button" data-psh="${s}" aria-pressed="${plF.sh===s}">${pillSvg(s,plF.c,plF.c2)}${n}</button>`).join('');document.getElementById('pfcol2w').hidden=plF.sh!=='cap';document.getElementById('pfcol2').innerHTML=PLC.map(c=>`<button type="button" data-pcol2="${c}" aria-label="Color de la otra mitad" aria-pressed="${(plF.c2||'#ffffff')===c}" style="--c:${c}"></button>`).join('');
  document.getElementById('pfcol').innerHTML=PLC.map(c=>`<button type="button" data-pcol="${c}" aria-label="Color" aria-pressed="${plF.c===c}" style="--c:${c}"></button>`).join('');
  document.getElementById('pfq').innerHTML=PLT.map(([k,n,c])=>`<div style="--c:${c}">${n}<div class="qq"><button type="button" data-pq="${k}" data-d="-1" aria-label="Menos">−</button>${qs(plF.q[k]||0)}<button type="button" data-pq="${k}" data-d="1" aria-label="Más">+</button></div></div>`).join('');
  const all=!plF.days||!plF.days.length;document.getElementById('pfdays').innerHTML=`<button type="button" data-pday="all" aria-pressed="${all}">Todos</button>`+PLD.map((d,i)=>`<button type="button" data-pday="${i}" aria-pressed="${!all&&plF.days.includes(i)}">${d}</button>`).join('')}
@@ -839,6 +858,7 @@ document.getElementById('pillp').addEventListener('click',e=>{const t=e.target.c
  if(t.dataset.pdone){const tk=takenO(),k=t.dataset.pdone;if(tk[k])delete tk[k];else tk[k]={by:PF.me||'',t:Date.now()};const cut=key(addD(new Date(),-60));for(const x of Object.keys(tk))if(x<cut)delete tk[x];save();const [dk,kk]=k.split('|');plDraw();toast(tk[k]?'Toma marcada como dada':'Toma desmarcada');return}
  if(t.dataset.psh){plF.sh=t.dataset.psh;return plFormDraw()}
  if(t.dataset.pcol){plF.c=t.dataset.pcol;return plFormDraw()}
+ if(t.dataset.pcol2){plF.c2=t.dataset.pcol2;return plFormDraw()}
  if(t.dataset.pq){const k=t.dataset.pq,v=plF.q[k]||0,ix=plSteps.indexOf(v);plF.q[k]=plSteps[Math.max(0,Math.min(plSteps.length-1,(ix<0?0:ix)+(+t.dataset.d)))];return plFormDraw()}
  if(t.dataset.pday){if(t.dataset.pday==='all')plF.days=[];else{const i=+t.dataset.pday,d=new Set(plF.days||[]);d.has(i)?d.delete(i):d.add(i);plF.days=[...d].sort();if(plF.days.length===7)plF.days=[]}return plFormDraw()}
  if(t.id==='pfdel'){if(!confirm('¿Quitar '+(plF.com||'este medicamento')+' del pastillero?'))return;S.meds=meds().filter(x=>x.id!==plE);save();plDraw();toast('Medicamento quitado');return}});
