@@ -125,7 +125,7 @@ main{padding:10px 10px 0!important}
 .row{margin-bottom:var(--rg)!important;height:var(--rh)!important}.row.hd{height:auto!important}
 .band{border-radius:calc(var(--rh)*.28)}
 .w{font-size:calc(var(--fs)*1.15)!important}
-#grid{display:grid;overflow-y:auto;overflow-x:hidden;scroll-snap-type:y mandatory;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-y}#grid::-webkit-scrollbar{display:none}@media (pointer:fine){#grid{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--line) 60%,transparent) transparent}#grid::-webkit-scrollbar{display:block;width:10px}#grid::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--line) 60%,transparent);border-radius:9px}}#grid .mon{scroll-snap-align:start;scroll-snap-stop:normal}
+#grid{display:grid;overflow-y:auto;overflow-x:hidden;scroll-snap-type:y mandatory;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;touch-action:pan-y}#grid::-webkit-scrollbar{display:none}@media (pointer:fine){#grid{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--line) 60%,transparent) transparent}#grid::-webkit-scrollbar{display:block;width:10px}#grid::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--line) 60%,transparent);border-radius:9px}}#grid .mon h2{cursor:pointer}#grid .mon{scroll-snap-align:start;scroll-snap-stop:normal}
 
 
 html{height:100%}body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
@@ -352,7 +352,7 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
-const APPV='20261220080821';
+const APPV='20261220102648';
 async function checkUpdate(){try{const t=(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(t&&t!==APPV&&!busy()&&sessionStorage.getItem('upd')!==t){sessionStorage.setItem('upd',t);location.replace(location.pathname+'?v='+t)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});setTimeout(checkUpdate,3000);
 let todayK=key(new Date());
@@ -461,6 +461,7 @@ function render(){S.year=Math.floor(S.a/12);
 document.addEventListener('click',e=>{if(!e.target.closest('#more,#morebtn'))document.getElementById('more').hidden=true;if(!e.target.closest('#wipe')&&armed){armed=false;render()}
  if(S.tool==='freem'&&!e.target.closest('header,.dock,#sheet,button')){const mo=e.target.closest('[data-mon]');if(!mo)return;const f=mo.dataset.mon,mn=MES[+f.slice(5)-1];push();
   if(S.free[f]){delete S.free[f];const y=+f.slice(0,4),mo=+f.slice(5)-1;rotate(monday(new Date(y,mo,1)),new Date(y,11,31));render();toast(mn+' vuelve a la rueda: rotación rehecha desde aquí hasta fin de año')}else{S.free[f]=true;for(const k of Object.keys(S.days))if(k.startsWith(f+'-'))delete S.days[k];render();toast(mn+' vaciado. Ve a Pintar y elige Por días')}return}
+ {const hm=e.target.closest('#grid .mon h2');if(hm&&S.tool==='view'&&+S.view>1){const f=hm.parentElement.dataset.mon;S.view='1';S.det=false;S.a=+f.slice(0,4)*12+(+f.slice(5)-1);return render()}}
  const t=e.target.closest('button,[data-day],.row[data-wk]');if(!t)return;
  if(t.dataset.v){const _n=new Date(),_c=_n.getFullYear()*12+_n.getMonth();if(_c>=S.a&&_c<S.a+(+S.view))S.a=_c;S.det=t.dataset.v==='d';S.view=S.det?'1':t.dataset.v;S.a=align(S.a,+S.view);return render()}
  if(t.dataset.sp){S.span=Math.max(1,Math.min(60,(S.span||10)+ +t.dataset.sp));return render()}
