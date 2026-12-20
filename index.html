@@ -351,7 +351,7 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
-const APPV='20261220074339';
+const APPV='20261220080504';
 async function checkUpdate(){try{const t=(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(t&&t!==APPV&&!busy()&&sessionStorage.getItem('upd')!==t){sessionStorage.setItem('upd',t);location.replace(location.pathname+'?v='+t)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});setTimeout(checkUpdate,3000);
 let todayK=key(new Date());
@@ -491,7 +491,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('#more,#morebtn'))doc
   push();(S.events[curK]??=[]).push({t:tm,x:tx});S.events[curK].sort((a,b)=>(a.t||'').localeCompare(b.t||''));document.getElementById('evx').value='';document.getElementById('evt').value='';drawEv();render();return}
  if(t.dataset.ics!==undefined){const x=S.events[curK][+t.dataset.ics],ymd=curK.replace(/-/g,''),d=parse(curK),nx=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1),c=colorOf(d);
   const ix=v=>String(v).replace(/[\\;,]/g,m=>'\\'+m).replace(/\n/g,'\\n');
-  let st,en;if(x.t){const [h,m]=x.t.split(':').map(Number),e2=new Date(d.getFullYear(),d.getMonth(),d.getDate(),h+1,m);st='DTSTART:'+ymd+'T'+pad(h)+pad(m)+'00';en='DTEND:'+key(e2).replace(/-/g,'')+'T'+pad(e2.getHours())+pad(e2.getMinutes())+'00'}else{st='DTSTART;VALUE=DATE:'+ymd;en='DTEND;VALUE=DATE:'+key(nx).replace(/-/g,'')}
+  let st,en;if(x.t){const [h,m]=x.t.split(':').map(Number),s2=new Date(d.getFullYear(),d.getMonth(),d.getDate(),h,m),e2=new Date(s2.getTime()+3600000),u=t=>t.toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';st='DTSTART:'+u(s2);en='DTEND:'+u(e2)}else{st='DTSTART;VALUE=DATE:'+ymd;en='DTEND;VALUE=DATE:'+key(nx).replace(/-/g,'')}
   const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Ekipo ML//ES','BEGIN:VEVENT','UID:'+ymd+'-'+Date.now()+'@ekipo-ml','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z',st,en,'SUMMARY:'+ix('Mamá: '+x.x),'DESCRIPTION:'+ix(c?'Turno de '+P[c].n:'Ekipo ML'),'BEGIN:VALARM','TRIGGER:-PT2H','ACTION:DISPLAY','DESCRIPTION:'+ix(x.x),'END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
   dl.save({filename:'cita-'+curK+'.ics',data:new Blob([ics],{type:'text/calendar'})}).then(()=>toast('Abre el archivo para añadirlo a tu calendario'),()=>toast('No se pudo descargar la cita'));return}
  if(t.dataset.evdel!==undefined){push();S.events[curK].splice(+t.dataset.evdel,1);if(!S.events[curK].length)delete S.events[curK];drawEv();render();return}
