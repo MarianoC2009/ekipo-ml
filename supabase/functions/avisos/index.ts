@@ -115,7 +115,9 @@ Deno.serve(async (req) => {
         const key = `${s.endpoint}|med|${today}|${k}|${slot}`.slice(0, 900);
         const { error } = await db.from('push_sent').insert({ k: key });
         if (error) continue;
-        const names = list.map((m) => m.com).filter(Boolean).join(', ');
+        const left = list.filter((m) => !taken[`${today}|${k}|${m.id}`]); // las que faltan
+        if (!left.length) continue;
+        const names = left.map((m) => m.com).filter(Boolean).join(', ');
         const body = `${slot < 0 ? 'Dentro de ' + Math.max(1, Math.round((at - now) / 60000)) + ' min' : slot ? 'Sigue sin marcar' : 'Es la hora'} (${hora}): ${names}.\n${slot < 0 ? 'Prepara las pastillas.' : 'Toca para marcarla como dada.'}`;
         await webpush.sendNotification(s.sub, JSON.stringify({ title: `💊 Toma de la ${TOMA[k]}`, body, k: `med:${today}|${k}`, tag: `med-${today}-${k}` }))
           .then(() => sent++)
