@@ -77,7 +77,7 @@ Deno.serve(async (req) => {
       }
     }
     // Recordatorios de las tomas del pastillero (scope "...;med=09:00,15:00,22:00,30,mine,15,0")
-    // horas (vacía = sin aviso), repetir cada N min, mine/all, aviso previo (min), máximo de avisos (0 = hasta marcarla, -1 = hasta la siguiente toma)
+    // horas (vacía = sin aviso), repetir cada N min, mine/all, aviso previo (min, -1 = ninguno ni a la hora), máximo de avisos (0 = hasta marcarla, -1 = hasta la siguiente toma)
     const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date(now));
     const wd = (new Date(today + 'T12:00:00Z').getUTCDay() + 6) % 7;
     const meds: any[] = Array.isArray(data.meds) ? data.meds : [];
@@ -88,7 +88,7 @@ Deno.serve(async (req) => {
       const md = String(s.scope || '').split(';').find((x) => x.startsWith('med='));
       if (!md) continue;
       const [tm, tt, tn, rr, msc, pp, mx] = md.slice(4).split(',');
-      const pre = Number(pp) || 0, max = Number(mx) || 0, horas: Record<string, string> = { m: tm, t: tt, n: tn };
+      const pre = Math.max(0, Number(pp) || 0), noFirst = Number(pp) === -1, max = Number(mx) || 0, horas: Record<string, string> = { m: tm, t: tt, n: tn };
       if (msc === 'mine' && s.who && ownerToday && s.who !== ownerToday) continue;
       const every = Number(rr) || 0;
       for (const [k, hora] of [['m', tm], ['t', tt], ['n', tn]]) {
@@ -105,7 +105,8 @@ Deno.serve(async (req) => {
         else {
           if (!every && now - at > 3600000) continue; // sin repetir: solo cerca de la hora
           slot = every ? Math.floor((now - at) / (every * 60000)) : 0;
-          if (max > 0 && slot >= max) continue;
+          if (noFirst && slot === 0) continue; // sin aviso a la hora: solo los recordatorios
+          if (max > 0 && slot >= max + (noFirst ? 1 : 0)) continue;
           if (max === -1) { // hasta la siguiente toma del día
             const next = (['m', 't', 'n'] as const).slice(['m', 't', 'n'].indexOf(k) + 1).map((x) => horas[x]).filter(Boolean)[0];
             if (next && now >= madrid(today, next).getTime()) continue;

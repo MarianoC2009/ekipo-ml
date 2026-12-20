@@ -3,7 +3,7 @@
 ol{padding-left:20px;margin:6px 0}li{margin:4px 0}a.btn,button{display:block;width:100%;text-align:center;font:inherit;font-weight:800;border:0;border-radius:12px;min-height:50px;margin:8px 0;background:#4a3428;color:#fff;text-decoration:none;line-height:50px;cursor:pointer}button.c{background:#3cc84a}code{background:#e9e7e4;padding:1px 6px;border-radius:6px}textarea{position:absolute;left:-9999px}.new{background:#e53935;color:#fff;border-radius:99px;padding:1px 8px;font-size:13px;margin-left:6px}</style></head><body><main>
 <h1>Ekipo ML · avisos</h1>
 <section><h2>Recordatorios de citas y de las tomas <span class="new">nuevo</span></h2><p>Dos cosas, una sola vez:</p>
-<h2 style="font-size:17px">A · Actualizar la función (otra vez, 20-dic 17:40, avisos de toma con más opciones)</h2><button class="c" data-c="fn">1. Copiar el código nuevo de la función</button><a class="btn" href="https://supabase.com/dashboard/project/gvtfeklgfnbabjgapvov/functions/avisos/code" target="_blank">2. Abrir la función avisos</a>
+<h2 style="font-size:17px">A · Actualizar la función (otra vez, 20-dic 17:50, avisos de toma con más opciones)</h2><button class="c" data-c="fn">1. Copiar el código nuevo de la función</button><a class="btn" href="https://supabase.com/dashboard/project/gvtfeklgfnbabjgapvov/functions/avisos/code" target="_blank">2. Abrir la función avisos</a>
 <ol><li>Si no se abre directa: Edge Functions → <b>avisos</b> → pestaña <b>Code</b>.</li><li>Borra todo el código (Ctrl+A en el ordenador) y pega el nuevo.</li><li>Pulsa <b>Deploy</b> (abajo a la derecha).</li></ol>
 <h2 style="font-size:17px">B · Activar el reloj de los recordatorios</h2><button class="c" data-c="cit">1. Copiar el código de los recordatorios</button><a class="btn" href="https://supabase.com/dashboard/project/gvtfeklgfnbabjgapvov/sql/new" target="_blank">2. Abrir el editor SQL</a>
 <ol><li>Pega y pulsa <b>Run</b>. Debe salir una fila con un número.</li><li>En el móvil: logo → Configuración → Avisos → “Recordarme las citas de mamá” y “Recordarme las tomas de mamá”.</li></ol></section>
@@ -106,7 +106,7 @@ Deno.serve(async (req) =&gt; {
       }
     }
     // Recordatorios de las tomas del pastillero (scope &quot;...;med=09:00,15:00,22:00,30,mine,15,0&quot;)
-    // horas (vacía = sin aviso), repetir cada N min, mine/all, aviso previo (min), máximo de avisos (0 = hasta marcarla, -1 = hasta la siguiente toma)
+    // horas (vacía = sin aviso), repetir cada N min, mine/all, aviso previo (min, -1 = ninguno ni a la hora), máximo de avisos (0 = hasta marcarla, -1 = hasta la siguiente toma)
     const today = new Intl.DateTimeFormat(&#x27;en-CA&#x27;, { timeZone: &#x27;Europe/Madrid&#x27; }).format(new Date(now));
     const wd = (new Date(today + &#x27;T12:00:00Z&#x27;).getUTCDay() + 6) % 7;
     const meds: any[] = Array.isArray(data.meds) ? data.meds : [];
@@ -117,7 +117,7 @@ Deno.serve(async (req) =&gt; {
       const md = String(s.scope || &#x27;&#x27;).split(&#x27;;&#x27;).find((x) =&gt; x.startsWith(&#x27;med=&#x27;));
       if (!md) continue;
       const [tm, tt, tn, rr, msc, pp, mx] = md.slice(4).split(&#x27;,&#x27;);
-      const pre = Number(pp) || 0, max = Number(mx) || 0, horas: Record&lt;string, string&gt; = { m: tm, t: tt, n: tn };
+      const pre = Math.max(0, Number(pp) || 0), noFirst = Number(pp) === -1, max = Number(mx) || 0, horas: Record&lt;string, string&gt; = { m: tm, t: tt, n: tn };
       if (msc === &#x27;mine&#x27; &amp;&amp; s.who &amp;&amp; ownerToday &amp;&amp; s.who !== ownerToday) continue;
       const every = Number(rr) || 0;
       for (const [k, hora] of [[&#x27;m&#x27;, tm], [&#x27;t&#x27;, tt], [&#x27;n&#x27;, tn]]) {
@@ -134,7 +134,8 @@ Deno.serve(async (req) =&gt; {
         else {
           if (!every &amp;&amp; now - at &gt; 3600000) continue; // sin repetir: solo cerca de la hora
           slot = every ? Math.floor((now - at) / (every * 60000)) : 0;
-          if (max &gt; 0 &amp;&amp; slot &gt;= max) continue;
+          if (noFirst &amp;&amp; slot === 0) continue; // sin aviso a la hora: solo los recordatorios
+          if (max &gt; 0 &amp;&amp; slot &gt;= max + (noFirst ? 1 : 0)) continue;
           if (max === -1) { // hasta la siguiente toma del día
             const next = ([&#x27;m&#x27;, &#x27;t&#x27;, &#x27;n&#x27;] as const).slice([&#x27;m&#x27;, &#x27;t&#x27;, &#x27;n&#x27;].indexOf(k) + 1).map((x) =&gt; horas[x]).filter(Boolean)[0];
             if (next &amp;&amp; now &gt;= madrid(today, next).getTime()) continue;

@@ -377,7 +377,7 @@ main.st-lineas .mon:not(.th){background:transparent!important}
  <div id="pltoma" hidden></div>
  <div id="plavis" hidden><div id="medbox"><label class="tg"><span>Recordarme las tomas de mamá<small>En este móvil, a la hora de cada toma, si nadie la ha marcado como dada</small></span><input type="checkbox" id="cfmed"></label>
  <button type="button" id="medpush" class="go" style="width:100%;margin:6px 0" hidden>🔔 Permitir avisos en este móvil</button><div id="medopts"><div class="rin" id="medtimes"></div>
- <div class="cl" style="margin-top:8px">Aviso antes de la hora</div><div class="seg" id="cfmp"><button data-mp="0">No</button><button data-mp="15">15 min antes</button><button data-mp="30">30 min antes</button><button data-mp="60">1 hora antes</button></div>
+ <div class="cl" style="margin-top:8px">Primer aviso</div><div class="seg" id="cfmp"><button data-mp="-1">No</button><button data-mp="0">A la hora de la toma</button><button data-mp="15">15 min antes</button><button data-mp="30">30 min antes</button><button data-mp="60">1 hora antes</button></div>
  <div class="cl" style="margin-top:8px">Si sigue sin marcar, volver a avisar</div><div class="seg" id="cfmr"><button data-mr="0">No repetir</button><button data-mr="15">Cada 15 min</button><button data-mr="30">Cada 30 min</button><button data-mr="45">Cada 45 min</button><button data-mr="60">Cada hora</button><button data-mr="120">Cada 2 horas</button></div>
  <div class="cl" style="margin-top:8px">Hasta cuándo</div><div class="seg" id="cfmx"><button data-mx="0">Hasta que se marque</button><button data-mx="3">Máximo 3 veces</button><button data-mx="6">Máximo 6 veces</button><button data-mx="-1">Hasta la siguiente toma</button></div>
  <div class="cl" style="margin-top:8px">Qué semanas</div><div class="seg" id="cfms"><button data-ms="mine">Solo la semana que me toca</button><button data-ms="all">Siempre</button></div>
@@ -413,7 +413,7 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
-const APPV='20261220164333';
+const APPV='20261220164552';
 async function checkUpdate(){try{const t=(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(t&&t!==APPV&&!busy()&&sessionStorage.getItem('upd')!==t){sessionStorage.setItem('upd',t);location.replace(location.pathname+'?v='+t)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});setTimeout(checkUpdate,3000);
 let todayK=key(new Date());
