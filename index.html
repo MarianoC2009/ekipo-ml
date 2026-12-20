@@ -335,8 +335,10 @@ main.st-lineas .mon:not(.th){background:transparent!important}
  <div class="seg" id="cfscope" style="margin-top:6px"><button data-scope="mine">Solo si me toca ese día</button><button data-scope="all">Todas las citas</button></div><p class="cs">Las citas sin hora cuentan como a las 9:00. Necesitas tener los avisos activados. El sonido es el de las notificaciones del iPhone: Ajustes → Notificaciones → Ekipo ML → Sonidos.</p></div>
  <div id="medbox" style="margin-top:14px"><label class="tg"><span>Recordarme las tomas de mamá<small>A la hora de cada toma, si nadie la ha marcado como dada</small></span><input type="checkbox" id="cfmed"></label>
  <div id="medopts"><div class="rin" id="medtimes"></div>
- <div class="cl" style="margin-top:6px">Si sigue sin marcar, repetir</div><div class="seg" id="cfmr"><button data-mr="0">No repetir</button><button data-mr="15">Cada 15 min</button><button data-mr="30">Cada 30 min</button><button data-mr="60">Cada hora</button></div>
- <div class="seg" id="cfms" style="margin-top:6px"><button data-ms="mine">Solo la semana que me toca</button><button data-ms="all">Siempre</button></div>
+ <div class="cl" style="margin-top:8px">Aviso antes de la hora</div><div class="seg" id="cfmp"><button data-mp="0">No</button><button data-mp="15">15 min antes</button><button data-mp="30">30 min antes</button><button data-mp="60">1 hora antes</button></div>
+ <div class="cl" style="margin-top:8px">Si sigue sin marcar, volver a avisar</div><div class="seg" id="cfmr"><button data-mr="0">No repetir</button><button data-mr="15">Cada 15 min</button><button data-mr="30">Cada 30 min</button><button data-mr="45">Cada 45 min</button><button data-mr="60">Cada hora</button><button data-mr="120">Cada 2 horas</button></div>
+ <div class="cl" style="margin-top:8px">Hasta cuándo</div><div class="seg" id="cfmx"><button data-mx="0">Hasta que se marque</button><button data-mx="3">Máximo 3 veces</button><button data-mx="6">Máximo 6 veces</button><button data-mx="-1">Hasta la siguiente toma</button></div>
+ <div class="cl" style="margin-top:8px">Qué semanas</div><div class="seg" id="cfms"><button data-ms="mine">Solo la semana que me toca</button><button data-ms="all">Siempre</button></div>
  <p class="cs">Se deja de avisar en cuanto alguien marca la toma como dada (desde la franja de Hoy, el botón 💊 o el pastillero). Necesitas tener los avisos activados.</p></div></div>
  <label class="tg"><span>Franja de tomas de hoy<small>Encima de la barra de abajo, para marcar mañana, tarde y noche con un toque</small></span><input type="checkbox" id="cfhoyb"></label>
  </div><div class="cpg" data-pg="seg" hidden>
@@ -408,7 +410,7 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
-const APPV='20261220155842';
+const APPV='20261220161859';
 async function checkUpdate(){try{const t=(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(t&&t!==APPV&&!busy()&&sessionStorage.getItem('upd')!==t){sessionStorage.setItem('upd',t);location.replace(location.pathname+'?v='+t)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});setTimeout(checkUpdate,3000);
 let todayK=key(new Date());
@@ -579,7 +581,7 @@ function doSwap(sa,sb){const a=parse(sa),b=parse(sb),wa=S.weeks[sa],wb=S.weeks[s
 
 // ---- Configuración de este móvil (no se comparte) ----
 const isoW=d=>{const t=new Date(d.getFullYear(),d.getMonth(),d.getDate()+3),j=new Date(t.getFullYear(),0,4);return 1+Math.round(((t-j)/864e5-3+((j.getDay()+6)%7))/7)};
-const PF=Object.assign({med:{on:false,m:'09:00',t:'15:00',n:'22:00',r:30,sc:'mine'},hoyb:true,leads:[1440],scope:'mine',th:'ninguno',auto:false,count:true,wn:false,fest:false,view:'last',start:'last',label:'letra',style:'papel',shape:'redonda',size:'m',bg:'arena',mode:'auto'},(()=>{try{return JSON.parse(localStorage.getItem('ekipo-prefs'))||{}}catch(e){return{}}})());
+const PF=Object.assign({med:{on:false,m:'09:00',t:'15:00',n:'22:00',r:30,sc:'mine',p:0,x:0,off:[]},hoyb:true,leads:[1440],scope:'mine',th:'ninguno',auto:false,count:true,wn:false,fest:false,view:'last',start:'last',label:'letra',style:'papel',shape:'redonda',size:'m',bg:'arena',mode:'auto'},(()=>{try{return JSON.parse(localStorage.getItem('ekipo-prefs'))||{}}catch(e){return{}}})());
 const savePF=()=>{try{localStorage.setItem('ekipo-prefs',JSON.stringify(PF))}catch(e){}};
 const pat=(em,bg,sz=70,op=.35)=>{const t=em.map((e,i)=>`<text x="${[14,48,30,60][i%4]}" y="${[20,34,58,64][i%4]}" font-size="16" opacity="${op}" text-anchor="middle">${e}</text>`).join('');return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${sz}' height='${sz}'>${t}</svg>`)}") 0 0/${sz}px ${sz}px,${bg}`};
 const TH={
@@ -790,12 +792,12 @@ document.getElementById('cfgbtn').addEventListener('click',()=>{document.getElem
 
 async function resubPrefs(){if(!PF.push)return;try{const reg=swReg||await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();if(sub)await fn({action:'sub',sub:sub.toJSON(),who:PF.me||'',lead:0,scope:scopeStr()})}catch(e){}}
 const LP=[15,60,180,1440,2880];const fmtL2=m=>m%1440===0?(m/1440===1?'1 día':m/1440+' días'):m%60===0?(m/60===1?'1 hora':m/60+' horas'):m+' min';
-function scopeStr(){const M=PF.med||{};return (PF.scope||'mine')+';'+(Array.isArray(PF.leads)?PF.leads:[1440]).join(',')+(M.on?`;med=${M.m||''},${M.t||''},${M.n||''},${M.r||0},${M.sc||'mine'}`:'')}
-function drawMed(){const M=PF.med=Object.assign({on:false,m:'09:00',t:'15:00',n:'22:00',r:30,sc:'mine'},PF.med||{});document.getElementById('cfmed').checked=M.on;document.getElementById('cfhoyb').checked=PF.hoyb!==false;document.getElementById('medopts').hidden=!M.on;
- document.getElementById('medtimes').innerHTML=PLT.map(([k,n])=>`<label style="display:flex;flex-direction:column;font-weight:900;font-size:13px;flex:1">${PLE[k]} ${n}<input type="time" data-mt="${k}" value="${M[k]||''}"></label>`).join('');
- document.querySelectorAll('#cfmr button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.mr===+M.r));document.querySelectorAll('#cfms button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ms===M.sc))}
-document.getElementById('medbox').addEventListener('change',e=>{const M=PF.med;if(e.target.id==='cfmed'){M.on=e.target.checked;if(M.on&&!PF.push)toast('Activa también "Avisarme en este móvil" para recibirlos')}else if(e.target.dataset.mt)M[e.target.dataset.mt]=e.target.value;else return;savePF();drawMed();setTimeout(resubPrefs,50)});
-document.getElementById('medbox').addEventListener('click',e=>{const b=e.target.closest('[data-mr],[data-ms]');if(!b)return;if(b.dataset.mr!=null)PF.med.r=+b.dataset.mr;else PF.med.sc=b.dataset.ms;savePF();drawMed();setTimeout(resubPrefs,50)});
+function scopeStr(){const M=PF.med||{};return (PF.scope||'mine')+';'+(Array.isArray(PF.leads)?PF.leads:[1440]).join(',')+(M.on?`;med=${['m','t','n'].map(k=>(M.off||[]).includes(k)?'':(M[k]||'')).join(',')},${M.r||0},${M.sc||'mine'},${M.p||0},${M.x||0}`:'')}
+function drawMed(){const M=PF.med=Object.assign({on:false,m:'09:00',t:'15:00',n:'22:00',r:30,sc:'mine',p:0,x:0,off:[]},PF.med||{});document.getElementById('cfmed').checked=M.on;document.getElementById('cfhoyb').checked=PF.hoyb!==false;document.getElementById('medopts').hidden=!M.on;
+ document.getElementById('medtimes').innerHTML=PLT.map(([k,n])=>`<label style="display:flex;flex-direction:column;font-weight:900;font-size:13px;flex:1;${(M.off||[]).includes(k)?'opacity:.45':''}"><span style="display:flex;align-items:center;gap:4px"><input type="checkbox" data-mo="${k}" ${(M.off||[]).includes(k)?'':'checked'} aria-label="Avisar en la toma de ${n}" style="width:18px;height:18px;margin:0">${PLE[k]} ${n}</span><input type="time" data-mt="${k}" value="${M[k]||''}" ${(M.off||[]).includes(k)?'disabled':''}></label>`).join('');
+ document.querySelectorAll('#cfmr button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.mr===+M.r));document.querySelectorAll('#cfmp button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.mp===+M.p));document.querySelectorAll('#cfmx button').forEach(b=>{b.setAttribute('aria-pressed',+b.dataset.mx===+M.x);b.disabled=!M.r});document.querySelectorAll('#cfms button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ms===M.sc))}
+document.getElementById('medbox').addEventListener('change',e=>{const M=PF.med;if(e.target.id==='cfmed'){M.on=e.target.checked;if(M.on&&!PF.push)toast('Activa también "Avisarme en este móvil" para recibirlos')}else if(e.target.dataset.mt)M[e.target.dataset.mt]=e.target.value;else if(e.target.dataset.mo){const k=e.target.dataset.mo;M.off=(M.off||[]).filter(x=>x!==k);if(!e.target.checked)M.off.push(k)}else return;savePF();drawMed();setTimeout(resubPrefs,50)});
+document.getElementById('medbox').addEventListener('click',e=>{const b=e.target.closest('[data-mr],[data-ms],[data-mp],[data-mx]');if(!b)return;if(b.dataset.mr!=null)PF.med.r=+b.dataset.mr;else if(b.dataset.mp!=null)PF.med.p=+b.dataset.mp;else if(b.dataset.mx!=null)PF.med.x=+b.dataset.mx;else PF.med.sc=b.dataset.ms;savePF();drawMed();setTimeout(resubPrefs,50)});
 document.getElementById('cfhoyb').addEventListener('change',e=>{PF.hoyb=e.target.checked;savePF();render()});
 function drawCita(){drawMed();if(!Array.isArray(PF.leads))PF.leads=PF.lead?[PF.lead*60]:[1440];const all=[...new Set([...LP,...PF.leads])].sort((a,b)=>a-b);
  document.getElementById('cflead').innerHTML=`<button data-lead="0" aria-pressed="${!PF.leads.length}">Ninguno</button>`+all.map(m=>`<button data-lead="${m}" aria-pressed="${PF.leads.includes(m)}">${fmtL2(m)} antes</button>`).join('');

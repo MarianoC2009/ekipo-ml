@@ -76,7 +76,8 @@ Deno.serve(async (req) => {
         }
       }
     }
-    // Recordatorios de las tomas del pastillero (scope "...;med=09:00,15:00,22:00,30,mine")
+    // Recordatorios de las tomas del pastillero (scope "...;med=09:00,15:00,22:00,30,mine,15,0")
+    // horas (vacía = sin aviso), repetir cada N min, mine/all, aviso previo (min), máximo de avisos (0 = hasta marcarla, -1 = hasta la siguiente toma)
     const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(new Date(now));
     const wd = (new Date(today + 'T12:00:00Z').getUTCDay() + 6) % 7;
     const meds: any[] = Array.isArray(data.meds) ? data.meds : [];
@@ -86,7 +87,8 @@ Deno.serve(async (req) => {
     if (meds.length) for (const s of subs || []) {
       const md = String(s.scope || '').split(';').find((x) => x.startsWith('med='));
       if (!md) continue;
-      const [tm, tt, tn, rr, msc] = md.slice(4).split(',');
+      const [tm, tt, tn, rr, msc, pp, mx] = md.slice(4).split(',');
+      const pre = Number(pp) || 0, max = Number(mx) || 0, horas: Record<string, string> = { m: tm, t: tt, n: tn };
       if (msc === 'mine' && s.who && ownerToday && s.who !== ownerToday) continue;
       const every = Number(rr) || 0;
       for (const [k, hora] of [['m', tm], ['t', tt], ['n', tn]]) {
@@ -97,14 +99,23 @@ Deno.serve(async (req) => {
           .sort((a, b) => a[1] - b[1]).map(([m]) => m);
         if (!list.length) continue;
         const at = madrid(today, hora).getTime();
-        if (now < at) continue;
-        if (!every && now - at > 3600000) continue; // sin repetir: solo cerca de la hora
-        const slot = every ? Math.floor((now - at) / (every * 60000)) : 0;
+        if (now < at - pre * 60000) continue;
+        let slot: number;
+        if (now < at) slot = -1; // aviso previo
+        else {
+          if (!every && now - at > 3600000) continue; // sin repetir: solo cerca de la hora
+          slot = every ? Math.floor((now - at) / (every * 60000)) : 0;
+          if (max > 0 && slot >= max) continue;
+          if (max === -1) { // hasta la siguiente toma del día
+            const next = (['m', 't', 'n'] as const).slice(['m', 't', 'n'].indexOf(k) + 1).map((x) => horas[x]).filter(Boolean)[0];
+            if (next && now >= madrid(today, next).getTime()) continue;
+          }
+        }
         const key = `${s.endpoint}|med|${today}|${k}|${slot}`.slice(0, 900);
         const { error } = await db.from('push_sent').insert({ k: key });
         if (error) continue;
         const names = list.map((m) => m.com).filter(Boolean).join(', ');
-        const body = `${slot ? 'Sigue sin marcar' : 'Es la hora'} (${hora}): ${names}.\nToca para marcarla como dada.`;
+        const body = `${slot < 0 ? 'Dentro de ' + Math.max(1, Math.round((at - now) / 60000)) + ' min' : slot ? 'Sigue sin marcar' : 'Es la hora'} (${hora}): ${names}.\n${slot < 0 ? 'Prepara las pastillas.' : 'Toca para marcarla como dada.'}`;
         await webpush.sendNotification(s.sub, JSON.stringify({ title: `💊 Toma de la ${TOMA[k]}`, body, k: `med:${today}|${k}`, tag: `med-${today}-${k}` }))
           .then(() => sent++)
           .catch(async (e: { statusCode?: number }) => {
