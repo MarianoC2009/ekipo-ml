@@ -1,13 +1,15 @@
-<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ekipo ML · activar avisos</title>
-<style>body{margin:0;font:17px/1.45 system-ui,sans-serif;background:#e9e7e4;color:#4a3428;padding:16px}main{max-width:640px;margin:0 auto}h1{font-size:26px;margin:0 0 6px}section{background:#f7f6f4;border-radius:16px;padding:14px 16px;margin:14px 0}h2{margin:0 0 6px;font-size:19px}
-ol{padding-left:20px;margin:6px 0}li{margin:4px 0}a.btn,button{display:block;width:100%;text-align:center;font:inherit;font-weight:800;border:0;border-radius:12px;min-height:50px;margin:8px 0;background:#4a3428;color:#fff;text-decoration:none;line-height:50px;cursor:pointer}button.c{background:#3cc84a}code{background:#e9e7e4;padding:1px 6px;border-radius:6px}textarea{position:absolute;left:-9999px}</style></head><body><main>
-<h1>Activar avisos de Ekipo ML</h1><p>Dos pasos en Supabase, una sola vez. Ve volviendo a esta página entre paso y paso.</p>
-<section><h2>Paso 0 · La tabla de los turnos</h2><button class="c" data-c="est">1. Copiar el código de la tabla de turnos</button><a class="btn" href="https://supabase.com/dashboard/project/gvtfeklgfnbabjgapvov/sql/new" target="_blank">2. Abrir el editor SQL de Supabase</a><ol><li>Borra lo que haya en el recuadro, pega y pulsa <b>Run</b>.</li><li>Luego abre Ekipo ML <b>en tu iPhone primero</b>: subirá tus turnos.</li></ol></section>
-<section><h2>Paso 1 · Las tablas</h2><button class="c" data-c="sql">1. Copiar el código de las tablas</button><a class="btn" href="https://supabase.com/dashboard/project/gvtfeklgfnbabjgapvov/sql/new" target="_blank">2. Abrir el editor SQL de Supabase</a>
-<ol><li>Mantén pulsado dentro del recuadro grande y elige <b>Pegar</b>.</li><li>Pulsa el botón verde <b>Run</b>.</li><li>Debe salir “Success”.</li></ol></section>
-<section><h2>Paso 2 · La función</h2><button class="c" data-c="fn">1. Copiar el código de la función</button><a class="btn" href="https://supabase.com/dashboard/project/gvtfeklgfnbabjgapvov/functions" target="_blank">2. Abrir Edge Functions</a>
-<ol><li>Pulsa <b>Deploy a new function</b> → <b>Via Editor</b>.</li><li>Nombre de la función: <code>avisos</code></li><li>Borra el código de ejemplo (mantén pulsado → Seleccionar todo → borrar) y pega el copiado.</li><li>Pulsa <b>Deploy function</b>.</li></ol></section>
-<section><h2>Paso 3 · En tu móvil</h2><p>Abre Ekipo ML desde el icono → toca el logo → Avisos → activa el interruptor y acepta el permiso.</p></section>
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ekipo ML · avisos</title>
+<style>body{margin:0;font:17px/1.45 system-ui,sans-serif;background:#e9e7e4;color:#4a3428;padding:16px}main{max-width:640px;margin:0 auto}h1{font-size:26px;margin:0 0 6px}section{background:#f7f6f4;border-radius:16px;padding:14px 16px;margin:14px 0}section.done{opacity:.6}h2{margin:0 0 6px;font-size:19px}
+ol{padding-left:20px;margin:6px 0}li{margin:4px 0}a.btn,button{display:block;width:100%;text-align:center;font:inherit;font-weight:800;border:0;border-radius:12px;min-height:50px;margin:8px 0;background:#4a3428;color:#fff;text-decoration:none;line-height:50px;cursor:pointer}button.c{background:#3cc84a}code{background:#e9e7e4;padding:1px 6px;border-radius:6px}textarea{position:absolute;left:-9999px}.new{background:#e53935;color:#fff;border-radius:99px;padding:1px 8px;font-size:13px;margin-left:6px}</style></head><body><main>
+<h1>Ekipo ML · avisos</h1>
+<section><h2>Recordatorios de citas <span class="new">nuevo</span></h2><p>Dos cosas, una sola vez:</p>
+<h2 style="font-size:17px">A · Actualizar la función</h2><button class="c" data-c="fn">1. Copiar el código nuevo de la función</button><a class="btn" href="https://supabase.com/dashboard/project/gvtfeklgfnbabjgapvov/functions/avisos/code" target="_blank">2. Abrir la función avisos</a>
+<ol><li>Si no se abre directa: Edge Functions → <b>avisos</b> → pestaña <b>Code</b>.</li><li>Borra todo el código (Ctrl+A en el ordenador) y pega el nuevo.</li><li>Pulsa <b>Deploy</b> (abajo a la derecha).</li></ol>
+<h2 style="font-size:17px">B · Activar el reloj de los recordatorios</h2><button class="c" data-c="cit">1. Copiar el código de los recordatorios</button><a class="btn" href="https://supabase.com/dashboard/project/gvtfeklgfnbabjgapvov/sql/new" target="_blank">2. Abrir el editor SQL</a>
+<ol><li>Pega y pulsa <b>Run</b>. Debe salir una fila con un número.</li><li>En el móvil: logo → Configuración → Avisos → “Recordarme las citas de mamá”.</li></ol></section>
+<section class="done"><h2>Ya hecho · Paso 0 · Tabla de turnos</h2><button class="c" data-c="est">Copiar</button></section>
+<section class="done"><h2>Ya hecho · Paso 1 · Tablas de avisos</h2><button class="c" data-c="sql">Copiar</button></section>
+<section class="done"><h2>Ya hecho · Paso 2 · Crear la función</h2><p>Edge Functions → Deploy a new function → Via Editor → nombre <code>avisos</code> → pegar el código de arriba → Deploy. En Settings, “Verify JWT” apagado.</p></section>
 <textarea id="est">-- Ekipo ML: tabla con el estado compartido del calendario (una sola fila)
 create table if not exists public.estado (
   id int primary key,
@@ -25,40 +27,100 @@ create table if not exists public.push_subs (endpoint text primary key, sub json
 alter table public.push_keys enable row level security;
 alter table public.push_subs enable row level security;
 -- Sin políticas: nadie puede leerlas desde la app; solo la función &quot;avisos&quot;.
-</textarea><textarea id="fn">// Ekipo ML · función &quot;avisos&quot;: guarda los móviles que quieren avisos y les manda las notificaciones.
-// Las claves de los avisos se crean solas la primera vez y se guardan en la tabla push_keys (solo accesible desde aquí).
+</textarea><textarea id="fn">// Ekipo ML · función &quot;avisos&quot;: guarda los móviles que quieren avisos, manda las notificaciones
+// y, cada 15 minutos (llamada desde pg_cron), los recordatorios de las citas.
 import webpush from &#x27;npm:web-push@3.6.7&#x27;;
 import { createClient } from &#x27;npm:@supabase/supabase-js@2&#x27;;
 
 const cors = {
   &#x27;Access-Control-Allow-Origin&#x27;: &#x27;*&#x27;,
-  &#x27;Access-Control-Allow-Headers&#x27;: &#x27;authorization, x-client-info, apikey, content-type&#x27;,
+  &#x27;Access-Control-Allow-Headers&#x27;: &#x27;authorization, x-client-info, apikey, content-type, x-cron&#x27;,
   &#x27;Access-Control-Allow-Methods&#x27;: &#x27;POST, OPTIONS&#x27;,
 };
 const json = (o: unknown, status = 200) =&gt;
   new Response(JSON.stringify(o), { status, headers: { ...cors, &#x27;Content-Type&#x27;: &#x27;application/json&#x27; } });
+const NAMES: Record&lt;string, string&gt; = { A: &#x27;Agustín&#x27;, N: &#x27;Natalia&#x27;, M: &#x27;Mariano&#x27; };
+const pad = (n: number) =&gt; String(n).padStart(2, &#x27;0&#x27;);
+
+// Hora de Madrid → instante real (UTC)
+function madrid(day: string, time: string): Date {
+  const [y, m, d] = day.split(&#x27;-&#x27;).map(Number);
+  const [hh, mm] = (time || &#x27;09:00&#x27;).split(&#x27;:&#x27;).map(Number);
+  const guess = new Date(Date.UTC(y, m - 1, d, hh, mm));
+  const off = new Intl.DateTimeFormat(&#x27;en-US&#x27;, { timeZone: &#x27;Europe/Madrid&#x27;, timeZoneName: &#x27;shortOffset&#x27; })
+    .formatToParts(guess).find((p) =&gt; p.type === &#x27;timeZoneName&#x27;)?.value || &#x27;GMT+1&#x27;;
+  const h = Number((off.match(/GMT([+-]\d+)/) || [])[1] || 1);
+  return new Date(guess.getTime() - h * 3600000);
+}
+// De quién es el turno ese día (igual que en la app)
+function ownerOf(data: any, day: string): string {
+  const days = data.days || {}, free = data.free || {}, weeks = data.weeks || {};
+  if (day in days) return days[day] || &#x27;&#x27;;
+  if (free[day.slice(0, 7)]) return &#x27;&#x27;;
+  const [y, m, d] = day.split(&#x27;-&#x27;).map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  dt.setUTCDate(dt.getUTCDate() - ((dt.getUTCDay() + 6) % 7));
+  return weeks[`${dt.getUTCFullYear()}-${pad(dt.getUTCMonth() + 1)}-${pad(dt.getUTCDate())}`] || &#x27;&#x27;;
+}
 
 Deno.serve(async (req) =&gt; {
   if (req.method === &#x27;OPTIONS&#x27;) return new Response(&#x27;ok&#x27;, { headers: cors });
   const db = createClient(Deno.env.get(&#x27;SUPABASE_URL&#x27;)!, Deno.env.get(&#x27;SUPABASE_SERVICE_ROLE_KEY&#x27;)!);
+  let { data: k } = await db.from(&#x27;push_keys&#x27;).select(&#x27;pub,priv,cron&#x27;).eq(&#x27;id&#x27;, 1).maybeSingle();
+  const b = await req.json().catch(() =&gt; ({}));
 
-  // Solo la familia (usuario con sesión iniciada en la app)
+  // Recordatorios de citas (pg_cron)
+  if (b.action === &#x27;cron&#x27;) {
+    if (!k || !k.cron || req.headers.get(&#x27;x-cron&#x27;) !== k.cron) return json({ error: &#x27;no autorizado&#x27; }, 401);
+    webpush.setVapidDetails(&#x27;mailto:avisos@ekipoml.app&#x27;, k.pub, k.priv);
+    const { data: st } = await db.from(&#x27;estado&#x27;).select(&#x27;data&#x27;).eq(&#x27;id&#x27;, 1).maybeSingle();
+    const data = st?.data || {};
+    const { data: subs } = await db.from(&#x27;push_subs&#x27;).select(&#x27;endpoint,sub,who,lead,scope&#x27;);
+    const now = Date.now();
+    let sent = 0;
+    for (const [day, list] of Object.entries&lt;any[]&gt;(data.events || {})) {
+      for (const ev of list || []) {
+        const at = madrid(day, ev.t).getTime();
+        if (at &lt; now || at &gt; now + 8 * 86400000) continue;
+        const owner = ownerOf(data, day);
+        for (const s of subs || []) {
+          const lead = Number(s.lead ?? 24);
+          if (!lead) continue;
+          if ((s.scope || &#x27;mine&#x27;) === &#x27;mine&#x27; &amp;&amp; s.who &amp;&amp; owner &amp;&amp; s.who !== owner) continue;
+          if (now &lt; at - lead * 3600000) continue;
+          const key = `${s.endpoint}|${day}|${ev.t || &#x27;&#x27;}|${ev.x}|${lead}`.slice(0, 900);
+          const { error } = await db.from(&#x27;push_sent&#x27;).insert({ k: key });
+          if (error) continue; // ya avisado
+          const [y, m, d] = day.split(&#x27;-&#x27;);
+          const body = `${ev.x}\n${Number(d)}/${Number(m)}${ev.t ? &#x27; a las &#x27; + ev.t : &#x27;&#x27;}${owner ? &#x27; · le toca a &#x27; + NAMES[owner] : &#x27;&#x27;}`;
+          await webpush.sendNotification(s.sub, JSON.stringify({ title: &#x27;📅 Cita de mamá&#x27;, body, k: day })).then(() =&gt; sent++)
+            .catch(async (e: { statusCode?: number }) =&gt; {
+              if (e.statusCode === 404 || e.statusCode === 410) await db.from(&#x27;push_subs&#x27;).delete().eq(&#x27;endpoint&#x27;, s.endpoint);
+            });
+        }
+      }
+    }
+    await db.from(&#x27;push_sent&#x27;).delete().lt(&#x27;at&#x27;, new Date(now - 30 * 86400000).toISOString());
+    return json({ ok: true, sent });
+  }
+
+  // Resto: solo la familia (usuario con sesión iniciada en la app)
   const jwt = (req.headers.get(&#x27;Authorization&#x27;) || &#x27;&#x27;).replace(&#x27;Bearer &#x27;, &#x27;&#x27;);
   const { data: { user } } = await db.auth.getUser(jwt);
   if (!user) return json({ error: &#x27;no autorizado&#x27; }, 401);
-
-  let { data: k } = await db.from(&#x27;push_keys&#x27;).select(&#x27;pub,priv&#x27;).eq(&#x27;id&#x27;, 1).maybeSingle();
   if (!k) {
     const v = webpush.generateVAPIDKeys();
     await db.from(&#x27;push_keys&#x27;).insert({ id: 1, pub: v.publicKey, priv: v.privateKey });
-    k = { pub: v.publicKey, priv: v.privateKey };
+    k = { pub: v.publicKey, priv: v.privateKey, cron: null };
   }
-
-  const b = await req.json().catch(() =&gt; ({}));
   if (b.action === &#x27;key&#x27;) return json({ key: k.pub });
   if (b.action === &#x27;sub&#x27; &amp;&amp; b.sub?.endpoint) {
-    await db.from(&#x27;push_subs&#x27;).upsert({ endpoint: b.sub.endpoint, sub: b.sub, who: b.who || &#x27;&#x27; });
-    return json({ ok: true });
+    const row: Record&lt;string, unknown&gt; = { endpoint: b.sub.endpoint, sub: b.sub, who: b.who || &#x27;&#x27; };
+    if (b.lead !== undefined) row.lead = b.lead;
+    if (b.scope) row.scope = b.scope;
+    let { error } = await db.from(&#x27;push_subs&#x27;).upsert(row);
+    if (error) ({ error } = await db.from(&#x27;push_subs&#x27;).upsert({ endpoint: b.sub.endpoint, sub: b.sub, who: b.who || &#x27;&#x27; }));
+    return json({ ok: !error });
   }
   if (b.action === &#x27;unsub&#x27; &amp;&amp; b.endpoint) {
     await db.from(&#x27;push_subs&#x27;).delete().eq(&#x27;endpoint&#x27;, b.endpoint);
@@ -76,6 +138,22 @@ Deno.serve(async (req) =&gt; {
   }
   return json({ ok: false });
 });
+</textarea><textarea id="cit">-- Ekipo ML · recordatorios de citas. Pegar en Supabase → SQL Editor → Run (una sola vez).
+alter table public.push_subs add column if not exists lead int default 24;
+alter table public.push_subs add column if not exists scope text default &#x27;mine&#x27;;
+alter table public.push_keys add column if not exists cron text;
+update public.push_keys set cron = gen_random_uuid()::text where cron is null;
+create table if not exists public.push_sent (k text primary key, at timestamptz default now());
+alter table public.push_sent enable row level security;
+create extension if not exists pg_cron;
+create extension if not exists pg_net;
+select cron.schedule(&#x27;ekipo-citas&#x27;, &#x27;*/15 * * * *&#x27;, $$
+  select net.http_post(
+    url := &#x27;https://gvtfeklgfnbabjgapvov.supabase.co/functions/v1/avisos&#x27;,
+    headers := jsonb_build_object(&#x27;Content-Type&#x27;, &#x27;application/json&#x27;, &#x27;x-cron&#x27;, (select cron from public.push_keys where id = 1)),
+    body := &#x27;{&quot;action&quot;:&quot;cron&quot;}&#x27;::jsonb
+  )
+$$);
 </textarea>
 <script>document.addEventListener('click',async e=>{const b=e.target.closest('[data-c]');if(!b)return;const t=document.getElementById(b.dataset.c);const old=b.textContent;
 try{await navigator.clipboard.writeText(t.value)}catch(x){t.select();document.execCommand('copy')}b.textContent='✓ Copiado';setTimeout(()=>b.textContent=old,2500)});</script>
