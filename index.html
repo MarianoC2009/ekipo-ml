@@ -158,7 +158,30 @@ header{padding-top:calc(8px + env(safe-area-inset-top))}
 .logo{background:none!important;padding:0!important;min-height:0!important;border-radius:9px;display:block}
 .wn{position:absolute;right:100%;top:0;bottom:0;display:grid;place-items:center;width:calc(var(--fs)*1.15);font-size:calc(var(--fs)*.62);font-weight:800;color:var(--soft);z-index:1}
 .wnon .mon{padding-left:calc(var(--pad) + var(--fs)*1.15)!important}
-#views .vs{display:none}@media(max-width:560px){#views .vl{display:none}#views .vs{display:inline}#views button{padding-inline:4px}}#detl{overflow-y:auto;margin:10px auto 0;max-width:760px;width:100%;background:var(--card);border-radius:18px;padding:10px 12px;box-shadow:0 2px 10px #0001}#detl h4{margin:2px 4px 6px;font-size:17px;font-weight:900}.dt-it{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:start;padding:8px 10px!important;margin-top:6px;background:var(--bg);min-height:0}.dt-it.past{opacity:.55}.dt-it .dd{display:grid;text-align:center;font-size:20px;font-weight:900;line-height:1.05}.dt-it .dd small{font-size:11px;color:var(--soft);font-weight:800;text-transform:capitalize}.dt-it .dx{display:grid;font-weight:700;line-height:1.3;overflow-wrap:anywhere}.dt-it .dx b{font-weight:900}.dt-it i{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:900;font-size:13px}#cnt{flex:none;display:flex;justify-content:center;gap:6px;padding:4px 8px 6px;flex-wrap:wrap}#cnt:empty{display:none}
+#views .vs{display:none}@media(max-width:560px){#views .vl{display:none}#views .vs{display:inline}#views button{padding-inline:4px}}#detl{overflow-y:auto;margin:10px auto 0;max-width:760px;width:100%;background:var(--card);border-radius:18px;padding:10px 12px;box-shadow:0 2px 10px #0001}#detl h4{margin:2px 4px 6px;font-size:17px;font-weight:900}.dt-it{display:grid;grid-template-columns:46px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:start;padding:8px 10px!important;margin-top:6px;background:var(--bg);min-height:0}.dt-it.past{opacity:.55}.dt-it .dd{display:grid;text-align:center;font-size:20px;font-weight:900;line-height:1.05}.dt-it .dd small{font-size:11px;color:var(--soft);font-weight:800;text-transform:capitalize}.dt-it .dx{display:grid;font-weight:700;line-height:1.3;overflow-wrap:anywhere}.dt-it .dx b{font-weight:900}.dt-it i{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:#fff;font-style:normal;font-weight:900;font-size:13px}#pillp{position:fixed;left:0;right:0;bottom:0;z-index:11;background:var(--card);border-radius:20px 20px 0 0;box-shadow:0 -10px 40px #0005;padding:16px 12px calc(16px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .25s;max-height:92dvh;overflow-y:auto;--tm:#f6c544;--tt:#f47a2a;--tn:#3f51b5}#pillp.open{transform:none}#pillp .in2{max-width:720px;margin:0 auto}#pillp .top{flex-wrap:nowrap}#pillp h3{margin:0;font-size:22px;font-weight:900}#pillp h4{margin:16px 2px 4px;font-size:16px;font-weight:900}#pillp button{background:var(--bg)}#pillp .go{background:var(--ink)!important;color:var(--card)!important}
+.plwk{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0}.plwk b{min-width:150px;text-align:center}
+.plbox{background:color-mix(in srgb,var(--line) 30%,var(--bg));border-radius:16px;padding:6px 5px;display:grid;grid-template-columns:24px repeat(7,minmax(0,1fr));gap:3px}
+.plbox .dh{text-align:center;font-weight:900;font-size:12px;line-height:1.1;padding:2px 0}.plbox .dh small{display:block;font-size:10px;color:var(--soft)}.plbox .dh.hoy{background:var(--ink);color:var(--card);border-radius:8px}.plbox .dh.hoy small{color:var(--card)}
+.plbox .rl{writing-mode:vertical-rl;transform:rotate(180deg);font-size:10px;font-weight:900;border-radius:8px;display:grid;place-items:center;color:#fff;background:var(--c)}
+.plcell{background:light-dark(#fff,#1d1815)!important;border:0!important;border-top:6px solid var(--c)!important;border-radius:10px!important;min-height:84px;padding:3px 1px!important;display:flex!important;flex-direction:column;align-items:center;gap:2px;position:relative;justify-content:flex-start!important}
+.plcell.hoy{outline:2.5px solid var(--ink);outline-offset:-1px}.plcell.dada{opacity:.5}.plcell.dada:after{content:"✓";position:absolute;right:3px;bottom:1px;color:#2e9d3a;font-weight:900;font-size:14px}
+.plp{display:grid;justify-items:center;line-height:1;max-width:100%}.plp svg{width:24px;height:14px}.plp small{font-size:8px;font-weight:800;color:var(--soft);max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pllg{display:flex;justify-content:center;gap:12px;font-size:12px;font-weight:800;margin-top:6px}.pllg span{display:flex;align-items:center;gap:5px}.pllg span:before{content:"";width:12px;height:12px;border-radius:4px;background:var(--c)}
+.plmed{display:grid!important;grid-template-columns:46px minmax(0,1fr) auto;gap:10px;align-items:center!important;width:100%;text-align:start;padding:9px 10px!important;margin-top:6px;min-height:0}
+.plmed svg{width:46px;height:28px}.plmed b{display:block;font-weight:900;line-height:1.15}.plmed .pa{font-size:12.5px;color:var(--soft);font-weight:800;line-height:1.25;display:block}
+.plsc{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;align-items:center}.plsc i{font-style:normal;font-size:11px;font-weight:900;border-radius:6px;padding:0 6px;background:var(--c);color:#fff}.plsc i.m{color:#4a3428}.plsc em{font-style:normal;font-size:11px;color:var(--soft);font-weight:800}
+.plsi{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--bg);border-radius:12px;padding:8px 10px;margin-top:6px}.plsi svg{width:44px;height:26px}.plsi b{display:block;font-weight:900;line-height:1.15}.plsi span span{font-size:12.5px;color:var(--soft);font-weight:800}.plsi .q{font-weight:900;font-size:18px}
+.pldone{width:100%;margin-top:12px;background:#2e9d3a!important;color:#fff!important;font-weight:900}
+#plform label,.plf{display:grid;gap:4px;font-size:13px;font-weight:900;color:var(--soft);margin-top:10px}#plform input{font:inherit;font-weight:800;color:var(--ink);background:var(--bg);border:2px solid color-mix(in srgb,var(--line) 35%,transparent);border-radius:12px;padding:9px 12px;font-size:16px;width:100%}
+.pl2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.plopts,.plcols,.pldays{display:flex;gap:8px;flex-wrap:wrap}
+.plopts button{display:grid!important;justify-items:center;gap:0;padding:6px 10px!important;font-size:11px;border:2px solid transparent!important;min-height:0}.plopts button svg{width:38px;height:22px}.plopts button[aria-pressed=true]{border-color:var(--ink)!important}
+.plcols button{width:34px;height:34px;min-height:0;border-radius:50%!important;padding:0!important;background:var(--c)!important;border:3px solid transparent!important;box-shadow:0 0 0 1px #0003}.plcols button[aria-pressed=true]{border-color:var(--ink)!important}
+.plq{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.plq>div{border-radius:12px;padding:6px;text-align:center;font-weight:900;color:var(--ink);background:color-mix(in srgb,var(--c) 22%,transparent);border-top:5px solid var(--c)}
+.plq .qq{display:flex;justify-content:center;align-items:center;gap:6px;font-size:18px;margin-top:2px}.plq .qq button{width:34px;height:34px;min-height:0;padding:0!important;background:var(--card)!important}
+.pldays button{padding:5px 11px!important;min-height:36px;font-weight:900}.pldays button[aria-pressed=true]{background:var(--ink)!important;color:var(--card)!important}
+.plbtns{display:flex;gap:8px;margin-top:16px}.plbtns .del{color:#e53935}
+#cnt{flex:none;display:flex;justify-content:center;gap:6px;padding:4px 8px 6px;flex-wrap:wrap}#cnt:empty{display:none}
 #cnt span{display:flex;align-items:center;gap:5px;background:var(--card);border-radius:99px;padding:3px 10px;font-size:14px;font-weight:800;white-space:nowrap}
 #cnt i{width:10px;height:10px;border-radius:50%}
 #cfg,#rotp{position:fixed;left:0;right:0;bottom:0;z-index:11;background:var(--card);border-radius:20px 20px 0 0;box-shadow:0 -10px 40px #0005;padding:16px 16px calc(16px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .25s;max-height:90dvh;overflow-y:auto}
@@ -263,7 +286,7 @@ main.st-lineas .mon:not(.th){background:transparent!important}
 </div></main>
 <div id="cnt" aria-label="Días de cada uno en los meses que ves"></div>
 <div class="dock" id="dock"><div class="wrap"><div class="seg" id="spanbox"><span class="lbl" style="display:inline">Días seguidos:</span><button data-sp="-1" aria-label="Un día menos">−</button><b id="spn"></b><button data-sp="1" aria-label="Un día más">+</button><button data-spv="5">5</button><button data-spv="7">7</button><button data-spv="10">10</button><button data-spv="15">15</button></div><div class="seg brush" id="brush"></div><div class="seg" id="modes"><button data-m="week">Semanas</button><button data-m="days">Días</button><button data-m="span">Periodo</button><button id="done" class="pri">Listo</button><button id="undo">Deshacer</button></div></div></div>
-<div id="more" hidden><button id="rotcfg">Configurar rotación</button><button id="citas">Próximas citas</button><button id="changes">Cambios de semana</button><button id="rotbtn">Rehacer rotación desde una semana</button><button id="fill">Continuar rotación</button><button id="undo2">Deshacer</button></div>
+<div id="more" hidden><button id="pillbtn">💊 Pastillero</button><button id="rotcfg">Configurar rotación</button><button id="citas">Próximas citas</button><button id="changes">Cambios de semana</button><button id="rotbtn">Rehacer rotación desde una semana</button><button id="fill">Continuar rotación</button><button id="undo2">Deshacer</button></div>
 <nav id="tools" class="tabs"><button data-t="view">Ver</button><button data-t="paint">Pintar</button><button data-t="swap">Cambiar</button><button data-t="freem" id="emptyb">Vaciar</button><button id="morebtn">Más</button></nav>
 <div id="sheet" role="dialog" aria-label="Nota del día"><div class="in2">
  <div class="top"><h3 id="sdate"></h3><button id="close">Cerrar</button></div>
@@ -334,6 +357,26 @@ main.st-lineas .mon:not(.th){background:transparent!important}
  <p class="cs" style="margin-top:8px">El orden y la duración se guardan para los tres. Si te equivocas, Más → Deshacer.</p>
 </div></div>
 <div id="lock" hidden><div class="lk"><h2>Ekipo ML</h2><p id="lkp">Escribe tu código</p><button id="lkbio2" class="bigbio" hidden>Abrir con Face ID</button><div id="dots"><i></i><i></i><i></i><i></i></div><div class="kp"><button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><span></span><button data-k="0">0</button><button data-k="del" aria-label="Borrar">⌫</button></div><button id="lkbio" hidden style="margin-top:16px;width:100%">Abrir con Face ID o huella</button><button id="lkforgot" class="lnk">He olvidado el código</button></div></div>
+<div id="pillp" role="dialog" aria-label="Pastillero"><div class="in2">
+ <div class="top"><h3>Pastillero</h3><span style="display:flex;gap:8px"><button id="pladd" class="go">+ Añadir</button><button id="plclose">Cerrar</button></span></div>
+ <div id="plmain">
+  <div class="plwk"><button id="plprev" aria-label="Semana anterior">‹</button><b id="plwl"></b><button id="plnext" aria-label="Semana siguiente">›</button></div>
+  <div class="plbox" id="plbox"></div>
+  <div class="pllg"><span style="--c:var(--tm)">Mañana</span><span style="--c:var(--tt)">Tarde</span><span style="--c:var(--tn)">Noche</span></div>
+  <h4>Medicación</h4><div id="plmeds"></div>
+ </div>
+ <div id="pltoma" hidden></div>
+ <form id="plform" hidden autocomplete="off">
+  <div class="pl2"><label>Nombre comercial<input id="pfcom" required placeholder="Ej.: Cardyl 20 mg"></label><label>Principio activo<input id="pfact" placeholder="Ej.: Atorvastatina"></label></div>
+  <div class="pl2"><label>Dosis<input id="pfdose" placeholder="Ej.: 20 mg"></label><label>Para qué es<input id="pfwhy" placeholder="Opcional"></label></div>
+  <div class="plf"><span>Forma</span><div id="pfshape" class="plopts"></div></div>
+  <div class="plf"><span>Color</span><div id="pfcol" class="plcols"></div></div>
+  <div class="plf"><span>Cuánta en cada toma</span><div id="pfq" class="plq"></div></div>
+  <div class="plf"><span>Qué días</span><div id="pfdays" class="pldays"></div></div>
+  <label class="plf">Notas<input id="pfnote" placeholder="Ej.: con la cena, no partir…"></label>
+  <div class="plbtns"><button type="button" id="pfdel" class="del">Quitar</button><span style="flex:1"></span><button type="button" id="pfcancel">Cancelar</button><button type="submit" class="go">Guardar</button></div>
+ </form>
+</div></div>
 <div id="logp" role="dialog" aria-label="Cambios recientes"><div class="in2"><div class="top"><h3>Cambios recientes</h3><span style="display:flex;gap:8px"><button id="logclr" style="white-space:nowrap">Borrar todo</button><button id="logclose">Cerrar</button></span></div><div id="logl"></div></div></div>
 <div id="whoami" hidden><div class="lk"><h2>¿Quién eres?</h2><p>Así tus hermanos sabrán quién ha hecho cada cambio. Solo se pregunta una vez en este móvil.</p><div id="whob"></div></div></div>
 <div id="print" aria-hidden="true"></div>
@@ -352,7 +395,7 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
-const APPV='20261220102648';
+const APPV='20261220144808';
 async function checkUpdate(){try{const t=(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(t&&t!==APPV&&!busy()&&sessionStorage.getItem('upd')!==t){sessionStorage.setItem('upd',t);location.replace(location.pathname+'?v='+t)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});setTimeout(checkUpdate,3000);
 let todayK=key(new Date());
@@ -369,7 +412,7 @@ const boot=data=>{
  if(S.a===undefined){const v=+S.view;S.a=S.year*12+(v===12?0:v===6?(S.half||0)*6:Math.min(S.off||0,12-v))}S.a=align(S.a,+S.view);S.notes??={};S.events??={};S.free??={};S.swaps??={};if(!S.v3){for(const k of Object.keys(S.days))if(S.free[k.slice(0,7)])delete S.days[k];S.v3=1}S.tool='view';if(PF.view!=='last'){S.det=PF.view==='d';S.view=S.det?'1':PF.view}if(PF.start==='hoy'){const n=new Date();S.a=n.getFullYear()*12+n.getMonth()}else S.a=align(S.a,+S.view);S.people??={};
  lastPub=canon(sharedOf(S));S.hist=[];render();
 };
-const SH=['weeks','days','free','swaps','notes','events','people','rot','log'];
+const SH=['weeks','days','free','swaps','notes','events','people','rot','log','meds','taken'];
 const sharedOf=o=>Object.fromEntries(SH.map(f=>[f,o[f]||{}]));
 const dl={save:({filename,data})=>{const u=URL.createObjectURL(data),a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);return Promise.resolve()}};
 let lastPub='',pubT=0,sb=null,loaded=false;
@@ -698,6 +741,7 @@ function diffLines(a,b){const L=[],ks=[];
  const na=a.notes||{},nb=b.notes||{};const nk=[...new Set([...Object.keys(na),...Object.keys(nb)])].filter(k=>na[k]!==nb[k]);nk.forEach(k=>{L.push(nb[k]?`Nota del ${fd(k)}: ${nb[k].length>80?nb[k].slice(0,80)+'…':nb[k]}`:`Nota borrada del ${fd(k)}`);ks.push(k)});
  if(canon(a.people||{})!==canon(b.people||{}))L.push('Nombres o colores cambiados');
  if(canon(a.rot||{})!==canon(b.rot||{}))L.push('Orden o duración de la rotación cambiados');
+ {const ma=Array.isArray(a.meds)?a.meds:[],mb=Array.isArray(b.meds)?b.meds:[];for(const m of mb){const o=ma.find(x=>x.id===m.id);if(!o)L.push(`Pastillero: añadido ${m.com}`);else if(canon(o)!==canon(m))L.push(`Pastillero: cambiado ${m.com}`)}for(const o of ma)if(!mb.find(x=>x.id===o.id))L.push(`Pastillero: quitado ${o.com}`)}
  return{L,ks}}
 function logChanges(prevStr){let a={};try{a=JSON.parse(prevStr||'{}')}catch(e){}const {L,ks}=diffLines(a,sharedOf(S));if(!L.length)return;
  S.log=Array.isArray(S.log)?S.log:[];const en={t:Date.now(),by:PF.me||'',x:L.slice(0,12),k:ks[0]||''};S.log.unshift(en);S.log=S.log.slice(0,150);return en}
@@ -750,6 +794,57 @@ function cfgSum(){const V={last:'La última',12:'Año',6:'6 meses',4:'4 meses',2
 document.getElementById('cfg').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){cfgGo(g.dataset.go);return}if(e.target.closest('#cfgback'))cfgGo('')});
 document.getElementById('cfgbtn').addEventListener('click',()=>cfgGo(''));
 
+// ---- Pastillero ----
+const PLC=['#ffffff','#f3e6b5','#f6a5c0','#9fd0f5','#f7b267','#b9e4a8','#d7c2f0','#e85d5d','#8d6e63'],PLT=[['m','Mañana','var(--tm)'],['t','Tarde','var(--tt)'],['n','Noche','var(--tn)']],PLD=['L','M','X','J','V','S','D'],PLDL=['lunes','martes','miércoles','jueves','viernes','sábados','domingos'];
+const meds=()=>Array.isArray(S.meds)?S.meds:(S.meds=[]),takenO=()=>(S.taken&&typeof S.taken==='object'&&!Array.isArray(S.taken))?S.taken:(S.taken={});
+const qs=v=>v===0.5?'½':v%1?Math.floor(v)+'½':String(v);
+function pillSvg(sh,c){const st='#8a7466';if(sh==='cap')return `<svg viewBox="0 0 48 28"><rect x="3" y="5" width="42" height="18" rx="9" fill="#fff" stroke="${st}" stroke-width="2"/><path d="M24 5h12a9 9 0 0 1 0 18H24z" fill="${c}" stroke="${st}" stroke-width="2"/></svg>`;
+ if(sh==='oval')return `<svg viewBox="0 0 48 28"><ellipse cx="24" cy="14" rx="20" ry="10" fill="${c}" stroke="${st}" stroke-width="2"/><path d="M10 14h28" stroke="${st}" stroke-width="1.5" opacity=".5"/></svg>`;
+ if(sh==='half')return `<svg viewBox="0 0 48 28"><path d="M24 3a11 11 0 0 0 0 22z" fill="${c}" stroke="${st}" stroke-width="2"/></svg>`;
+ return `<svg viewBox="0 0 48 28"><circle cx="24" cy="14" r="11" fill="${c}" stroke="${st}" stroke-width="2"/><path d="M14 14h20" stroke="${st}" stroke-width="1.5" opacity=".5"/></svg>`}
+let plW=monday(new Date()),plE=null,plF=null;
+const plOn=(m,k,i)=>(m.q||{})[k]>0&&(!m.days||!m.days.length||m.days.includes(i));
+function plDraw(){const pp=document.getElementById('pillp');const L=meds(),tk=takenO(),tod=key(new Date());
+ const end=addD(plW,6);document.getElementById('plwl').textContent=`${plW.getDate()} ${MES[plW.getMonth()].slice(0,3).toLowerCase()} – ${end.getDate()} ${MES[end.getMonth()].slice(0,3).toLowerCase()}`;
+ let h='<span></span>'+PLD.map((d,i)=>{const dd=addD(plW,i);return `<span class="dh${key(dd)===tod?' hoy':''}">${d}<small>${dd.getDate()}</small></span>`}).join('');
+ for(const [k,n,c] of PLT){h+=`<span class="rl" style="--c:${c};${k==='m'?'color:#4a3428':''}">${n}</span>`;for(let i=0;i<7;i++){const dk=key(addD(plW,i)),ps=L.filter(m=>plOn(m,k,i));
+  h+=`<button class="plcell${dk===tod?' hoy':''}${tk[dk+'|'+k]?' dada':''}" style="--c:${c}" data-pt="${k}${i}" aria-label="${n} del ${PLDL[i].replace(/s$/,'')}">${ps.map(m=>`<span class="plp">${pillSvg(m.q[k]===0.5?'half':m.sh,m.c)}<small>${m.q[k]>1?qs(m.q[k])+'× ':''}${esc((m.com||'').split(' ')[0])}</small></span>`).join('')}</button>`}}
+ document.getElementById('plbox').innerHTML=h;
+ document.getElementById('plmeds').innerHTML=L.length?L.map(m=>`<button class="plmed" data-pm="${m.id}">${pillSvg(m.sh,m.c)}<span><b>${esc(m.com)}${m.dose?' '+esc(m.dose):''}</b><span class="pa">${esc(m.act||'')}${m.why?' · '+esc(m.why):''}</span><span class="plsc">${PLT.filter(([k])=>(m.q||{})[k]>0).map(([k,n,c])=>`<i class="${k==='m'?'m':''}" style="--c:${c}">${n} ${qs(m.q[k])}</i>`).join('')}<em>${m.days&&m.days.length&&m.days.length<7?'Solo '+m.days.map(i=>PLDL[i]).join(', '):'Todos los días'}</em></span>${m.note?`<span class="pa">${esc(m.note)}</span>`:''}</span><span style="color:var(--soft);font-weight:900">›</span></button>`).join(''):'<p class="cs">Todavía no hay medicación. Pulsa "+ Añadir" para poner la primera pastilla.</p>';
+ pp.querySelector('#plmain').hidden=false;document.getElementById('pltoma').hidden=true;document.getElementById('plform').hidden=true;document.getElementById('pladd').hidden=false;pp.querySelector('h3').textContent='Pastillero'}
+function plToma(k,i){const L=meds(),dk=key(addD(plW,i)),t=PLT.find(x=>x[0]===k),ps=L.filter(m=>plOn(m,k,i)),tk=takenO(),dn=tk[dk+'|'+k];const d=addD(plW,i);
+ document.getElementById('plmain').hidden=true;const el=document.getElementById('pltoma');el.hidden=false;document.getElementById('pladd').hidden=true;
+ document.querySelector('#pillp h3').textContent=`${t[1]} · ${d.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'short'})}`;
+ el.innerHTML=(ps.length?ps.map(m=>`<div class="plsi">${pillSvg(m.q[k]===0.5?'half':m.sh,m.c)}<span><b>${esc(m.com)}${m.dose?' '+esc(m.dose):''}</b><span>${esc(m.act||'')}${m.note?' · '+esc(m.note):''}</span></span><span class="q">${qs(m.q[k])}</span></div>`).join(''):'<p class="cs">No hay nada en esta toma.</p>')+
+  (ps.length?`<button class="pldone" data-pdone="${dk}|${k}">${dn?'Desmarcar (la dio '+esc(dn.by?P[dn.by].n:'alguien')+')':'Marcar como dada'}</button>`:'')+'<button id="plback" style="width:100%;margin-top:8px">‹ Volver al pastillero</button>'}
+function plForm(m){plE=m?m.id:null;plF=m?JSON.parse(JSON.stringify(m)):{sh:'round',c:'#ffffff',q:{m:0,t:0,n:0},days:[]};
+ document.getElementById('plmain').hidden=true;document.getElementById('pltoma').hidden=true;document.getElementById('pladd').hidden=true;const f=document.getElementById('plform');f.hidden=false;
+ document.querySelector('#pillp h3').textContent=m?'Cambiar medicamento':'Nuevo medicamento';
+ for(const [id,k] of [['pfcom','com'],['pfact','act'],['pfdose','dose'],['pfwhy','why'],['pfnote','note']])document.getElementById(id).value=plF[k]||'';
+ document.getElementById('pfdel').hidden=!m;plFormDraw();document.getElementById('pillp').scrollTop=0}
+function plFormDraw(){document.getElementById('pfshape').innerHTML=[['round','Redonda'],['oval','Alargada'],['cap','Cápsula']].map(([s,n])=>`<button type="button" data-psh="${s}" aria-pressed="${plF.sh===s}">${pillSvg(s,plF.c)}${n}</button>`).join('');
+ document.getElementById('pfcol').innerHTML=PLC.map(c=>`<button type="button" data-pcol="${c}" aria-label="Color" aria-pressed="${plF.c===c}" style="--c:${c}"></button>`).join('');
+ document.getElementById('pfq').innerHTML=PLT.map(([k,n,c])=>`<div style="--c:${c}">${n}<div class="qq"><button type="button" data-pq="${k}" data-d="-1" aria-label="Menos">−</button>${qs(plF.q[k]||0)}<button type="button" data-pq="${k}" data-d="1" aria-label="Más">+</button></div></div>`).join('');
+ const all=!plF.days||!plF.days.length;document.getElementById('pfdays').innerHTML=`<button type="button" data-pday="all" aria-pressed="${all}">Todos</button>`+PLD.map((d,i)=>`<button type="button" data-pday="${i}" aria-pressed="${!all&&plF.days.includes(i)}">${d}</button>`).join('')}
+const plSteps=[0,0.5,1,1.5,2,2.5,3,4];
+function plOpen(){document.getElementById('more').hidden=true;plW=monday(new Date());plDraw();document.getElementById('pillp').classList.add('open')}
+document.getElementById('pillbtn').addEventListener('click',plOpen);
+document.getElementById('pillp').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.id==='plclose'){document.getElementById('pillp').classList.remove('open');return}
+ if(t.id==='plprev'||t.id==='plnext'){plW=addD(plW,t.id==='plnext'?7:-7);return plDraw()}
+ if(t.id==='pladd')return plForm(null);
+ if(t.id==='plback'||t.id==='pfcancel')return plDraw();
+ if(t.dataset.pt)return plToma(t.dataset.pt[0],+t.dataset.pt.slice(1));
+ if(t.dataset.pm){const m=meds().find(x=>x.id===t.dataset.pm);return plForm(m)}
+ if(t.dataset.pdone){const tk=takenO(),k=t.dataset.pdone;if(tk[k])delete tk[k];else tk[k]={by:PF.me||'',t:Date.now()};const cut=key(addD(new Date(),-60));for(const x of Object.keys(tk))if(x<cut)delete tk[x];save();const [dk,kk]=k.split('|');plDraw();toast(tk[k]?'Toma marcada como dada':'Toma desmarcada');return}
+ if(t.dataset.psh){plF.sh=t.dataset.psh;return plFormDraw()}
+ if(t.dataset.pcol){plF.c=t.dataset.pcol;return plFormDraw()}
+ if(t.dataset.pq){const k=t.dataset.pq,v=plF.q[k]||0,ix=plSteps.indexOf(v);plF.q[k]=plSteps[Math.max(0,Math.min(plSteps.length-1,(ix<0?0:ix)+(+t.dataset.d)))];return plFormDraw()}
+ if(t.dataset.pday){if(t.dataset.pday==='all')plF.days=[];else{const i=+t.dataset.pday,d=new Set(plF.days||[]);d.has(i)?d.delete(i):d.add(i);plF.days=[...d].sort();if(plF.days.length===7)plF.days=[]}return plFormDraw()}
+ if(t.id==='pfdel'){if(!confirm('¿Quitar '+(plF.com||'este medicamento')+' del pastillero?'))return;S.meds=meds().filter(x=>x.id!==plE);save();plDraw();toast('Medicamento quitado');return}});
+document.getElementById('plform').addEventListener('submit',e=>{e.preventDefault();for(const [id,k] of [['pfcom','com'],['pfact','act'],['pfdose','dose'],['pfwhy','why'],['pfnote','note']])plF[k]=document.getElementById(id).value.trim();
+ if(!plF.com){toast('Pon el nombre comercial');return}if(!PLT.some(([k])=>plF.q[k]>0)){toast('Pon al menos una toma');return}
+ const L=meds();if(plE){const i=L.findIndex(x=>x.id===plE);if(i>=0)L[i]=plF}else{plF.id='m'+Date.now().toString(36);L.push(plF)}S.meds=L;save();plDraw();toast(plE?'Medicamento guardado':'Medicamento añadido')});
 // ---- Imagen del año (imprimir / compartir) ----
 const FNT='Nunito, system-ui, sans-serif',INK='#4a3428',SOFT='#8d7d73';
 function colsNow(){const g=k=>getComputedStyle(document.documentElement).getPropertyValue('--'+k).trim();return{A:g('A')||'#1a9be8',N:g('N')||'#f47a2a',M:g('M')||'#3cc84a'}}
