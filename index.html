@@ -351,7 +351,7 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
-const APPV='20261220014602';
+const APPV='20261220072434';
 async function checkUpdate(){try{const t=(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(t&&t!==APPV&&!busy()&&sessionStorage.getItem('upd')!==t){sessionStorage.setItem('upd',t);location.replace(location.pathname+'?v='+t)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});setTimeout(checkUpdate,3000);
 let todayK=key(new Date());
@@ -365,7 +365,7 @@ const boot=data=>{
  S=data&&data.weeks?data:null;
  if(!S){try{S=JSON.parse(localStorage.getItem('turnos-v1'))}catch(e){}}
  if(!S||!S.weeks){const n=new Date();S={weeks:seed(),days:{},year:n.getFullYear(),view:innerWidth<700?'1':'2',a:new Date().getFullYear()*12+new Date().getMonth(),half:n.getMonth()<6?0:1,off:n.getMonth(),brush:'M',mode:'week'}}
- if(S.a===undefined){const v=+S.view;S.a=S.year*12+(v===12?0:v===6?(S.half||0)*6:Math.min(S.off||0,12-v))}S.a=align(S.a,+S.view);S.notes??={};S.events??={};S.free??={};S.swaps??={};if(!S.v3){for(const k of Object.keys(S.days))if(S.free[k.slice(0,7)])delete S.days[k];S.v3=1}S.tool='view';if(PF.view!=='last')S.view=PF.view;if(PF.start==='hoy'){const n=new Date();S.a=n.getFullYear()*12+n.getMonth()}S.a=align(S.a,+S.view);S.people??={};
+ if(S.a===undefined){const v=+S.view;S.a=S.year*12+(v===12?0:v===6?(S.half||0)*6:Math.min(S.off||0,12-v))}S.a=align(S.a,+S.view);S.notes??={};S.events??={};S.free??={};S.swaps??={};if(!S.v3){for(const k of Object.keys(S.days))if(S.free[k.slice(0,7)])delete S.days[k];S.v3=1}S.tool='view';if(PF.view!=='last')S.view=PF.view;if(PF.start==='hoy'){const n=new Date();S.a=n.getFullYear()*12+n.getMonth()}else S.a=align(S.a,+S.view);S.people??={};
  lastPub=canon(sharedOf(S));S.hist=[];render();
 };
 const SH=['weeks','days','free','swaps','notes','events','people','rot','log'];
@@ -419,7 +419,7 @@ function monthHTML(y,m){
 
 const align=(a,n)=>n===12?a-a%12:a;
 function months(){const n=+S.view;return [...Array(n)].map((_,i)=>[Math.floor((S.a+i)/12),(S.a+i)%12])}
-function label(){const n=+S.view,ms=months(),[y0,m0]=ms[0],[y1,m1]=ms.at(-1);if(n===12)return ''+y0;if(n===1)return MES[m0]+' '+y0;return y0!==y1?`${MES[m0].slice(0,3)} ${String(y0).slice(2)} – ${MES[m1].slice(0,3)} ${String(y1).slice(2)}`:`${MES[m0].slice(0,3)} – ${MES[m1].slice(0,3)} ${y1}`}
+function label(){const n=+S.view,ms=months(),[y0,m0]=ms[0],[y1,m1]=ms.at(-1);if(n===12&&m0===0)return ''+y0;if(n===1)return MES[m0]+' '+y0;return y0!==y1?`${MES[m0].slice(0,3)} ${String(y0).slice(2)} – ${MES[m1].slice(0,3)} ${String(y1).slice(2)}`:`${MES[m0].slice(0,3)} – ${MES[m1].slice(0,3)} ${y1}`}
 let Lay=null,B=0,scT=0,quiet=false;
 function fit(){const g=document.getElementById('grid'),n=+S.view,gap=n>=6?8:14,tabs=document.getElementById('tools'),dock=document.getElementById('dock');
  const H=Math.max(160,document.getElementById('main').getBoundingClientRect().bottom-g.getBoundingClientRect().top-6),W=g.clientWidth;
@@ -440,7 +440,7 @@ function render(){S.year=Math.floor(S.a/12);
  const main=document.getElementById('main');
  syncP();main.className=(PF.wn?'wnon ':'')+'st-'+PF.style+' v-'+S.view+(S.mode==='days'||S.mode==='span'?' mode-days':'')+' '+S.tool;document.getElementById('dock').classList.toggle('span',S.mode==='span');S.span??=10;document.getElementById('spn').textContent=S.span;document.querySelectorAll('[data-spv]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.spv===S.span));document.getElementById('dock').hidden=S.tool!=='paint';document.querySelectorAll('#tools button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===S.tool||(b.id==='emptyb'&&S.tool==='freey')));const eb=document.getElementById('emptyb');eb.innerHTML=S.tool==='freey'?'Vaciar año ⇄':S.tool==='rot'?'Toca la semana desde la que quieres rehacer la rotación. Seguirá el turno de la semana anterior hasta final de año (los meses vaciados se saltan).':S.tool==='freem'?'Vaciar mes ⇄':'Vaciar';
  applyTheme();counts();
- {const lay=fit(),n=+S.view,c=lay.c;if(n===12)S.a-=((S.a%c)+c)%c;const span=Math.max(12,n*2);B=S.a-span;
+ {const lay=fit(),n=+S.view,c=lay.c;if(n===12&&PF.start!=='hoy')S.a-=((S.a%c)+c)%c;const span=Math.max(12,n*2);B=S.a-span;
   let h='';for(let a=B;a<S.a+span+n;a++)h+=monthHTML(Math.floor(a/12),((a%12)+12)%12);document.getElementById('grid').innerHTML=h;goTo()}
  document.getElementById('yrlbl').textContent=label();
  document.querySelectorAll('#views button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.view));drawBell();
@@ -468,7 +468,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('#more,#morebtn'))doc
   for(const k of Object.keys(S.free))if(k.startsWith(y))delete S.free[k];
   for(const k of Object.keys(S.swaps))if(k.startsWith(y)){const o=S.swaps[k].o;delete S.swaps[k];delete S.swaps[o]}
   render();toast(y+' vaciado. Si fue sin querer, pulsa Deshacer');return}
- if(t.id==='today'){const n=new Date();S.a=align(n.getFullYear()*12+n.getMonth(),+S.view);return render()}
+ if(t.id==='today'){const n=new Date(),c=n.getFullYear()*12+n.getMonth();S.a=PF.start==='hoy'?c:align(c,+S.view);return render()}
   if(t.dataset.free){push();const f=t.dataset.free,mn=MES[+f.slice(5)-1];if(S.free[f]){delete S.free[f];render();toast(mn+' vuelve a la rotación por semanas')}else{S.free[f]=true;S.mode='days';render();toast(mn+' vacío: elige a quién y pasa el dedo por los días')}return}
  if(S.tool==='view'){const sw=e.target.closest('[data-sw]');if(sw){openSwap(sw.dataset.sw);return}}
  if(t.id==='addbtn'){curM='add';document.getElementById('sdate').textContent='Añadir cita';document.getElementById('who').textContent='';const n=new Date();document.getElementById('addd').value=n.getFullYear()+'-'+pad(n.getMonth()+1)+'-'+pad(n.getDate());document.getElementById('addt').value='';document.getElementById('addx').value='';document.getElementById('addmsg').textContent='';document.getElementById('list').innerHTML='';sheet.className='open addm';return}
