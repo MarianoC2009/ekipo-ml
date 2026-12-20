@@ -167,7 +167,7 @@ header{padding-top:calc(8px + env(safe-area-inset-top))}
 .plcell.hoy{outline:2.5px solid var(--ink);outline-offset:-1px}.plcell.dada{opacity:.5}.plcell.dada:after{content:"✓";position:absolute;right:3px;bottom:1px;color:#2e9d3a;font-weight:900;font-size:14px}
 .plp{display:grid;justify-items:center;line-height:1;max-width:100%}.plp svg{width:24px;height:14px}.plp small{font-size:8px;font-weight:800;color:var(--soft);max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .pllg{display:flex;justify-content:center;gap:12px;font-size:12px;font-weight:800;margin-top:6px}.pllg span{display:flex;align-items:center;gap:5px}.pllg span:before{content:"";width:12px;height:12px;border-radius:4px;background:var(--c)}
-.plmed{display:grid!important;grid-template-columns:46px minmax(0,1fr) auto;gap:10px;align-items:center!important;width:100%;text-align:start;padding:9px 10px!important;margin-top:6px;min-height:0}
+.plrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:stretch;margin-top:6px}.plrow .plmed{margin-top:0}.plmv{display:grid;gap:4px}.plmv button{min-height:0;padding:0 12px!important;font-size:13px;flex:1}.plmv button:disabled{opacity:.3}.plmed{display:grid!important;grid-template-columns:46px minmax(0,1fr) auto;gap:10px;align-items:center!important;width:100%;text-align:start;padding:9px 10px!important;margin-top:6px;min-height:0}
 .plmed svg{width:46px;height:28px}.plmed b{display:block;font-weight:900;line-height:1.15}.plmed .pa{font-size:12.5px;color:var(--soft);font-weight:800;line-height:1.25;display:block}
 .plsc{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px;align-items:center}.plsc i{font-style:normal;font-size:11px;font-weight:900;border-radius:6px;padding:0 6px;background:var(--c);color:#fff}.plsc i.m{color:#4a3428}.plsc em{font-style:normal;font-size:11px;color:var(--soft);font-weight:800}
 .plsi{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--bg);border-radius:12px;padding:8px 10px;margin-top:6px}.plsi svg{width:44px;height:26px}.plsi b{display:block;font-weight:900;line-height:1.15}.plsi span span{font-size:12.5px;color:var(--soft);font-weight:800}.plsi .q{font-weight:900;font-size:18px}
@@ -363,7 +363,7 @@ main.st-lineas .mon:not(.th){background:transparent!important}
   <div class="plwk"><button id="plprev" aria-label="Semana anterior">‹</button><b id="plwl"></b><button id="plnext" aria-label="Semana siguiente">›</button></div>
   <div class="plbox" id="plbox"></div>
   <div class="pllg"><span style="--c:var(--tm)">Mañana</span><span style="--c:var(--tt)">Tarde</span><span style="--c:var(--tn)">Noche</span></div>
-  <h4>Medicación</h4><div id="plmeds"></div>
+  <h4>Medicación <small style="font-weight:700;color:var(--soft);font-size:12px">· ▲▼ cambia el orden en la caja</small></h4><div id="plmeds"></div>
  </div>
  <div id="pltoma" hidden></div>
  <form id="plform" hidden autocomplete="off">
@@ -396,7 +396,7 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const pad=n=>String(n).padStart(2,'0');
 const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
-const APPV='20261220152238';
+const APPV='20261220152505';
 async function checkUpdate(){try{const t=(await (await fetch('version.txt?'+Date.now(),{cache:'no-store'})).text()).trim();if(t&&t!==APPV&&!busy()&&sessionStorage.getItem('upd')!==t){sessionStorage.setItem('upd',t);location.replace(location.pathname+'?v='+t)}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});setTimeout(checkUpdate,3000);
 let todayK=key(new Date());
@@ -829,7 +829,7 @@ function plDraw(){const pp=document.getElementById('pillp');const L=meds(),tk=ta
  for(const [k,n,c] of PLT){h+=`<span class="rl" style="--c:${c};${k==='m'?'color:#4a3428':''}">${n}</span>`;for(let i=0;i<7;i++){const dk=key(addD(plW,i)),ps=L.filter(m=>plOn(m,k,i));
   h+=`<button class="plcell${dk===tod?' hoy':''}${tk[dk+'|'+k]?' dada':''}" style="--c:${c}" data-pt="${k}${i}" aria-label="${n} del ${PLDL[i].replace(/s$/,'')}">${ps.map(m=>`<span class="plp">${pillSvg(m.q[k]===0.5&&!/cap|perla|sobre|gotas|jarabe|parche|inhal|iny/.test(m.sh)?'half':m.sh,m.c,m.c2)}<small>${m.q[k]>1?qs(m.q[k])+'× ':''}${esc((m.com||'').split(' ')[0])}</small></span>`).join('')}</button>`}}
  document.getElementById('plbox').innerHTML=h;
- document.getElementById('plmeds').innerHTML=L.length?L.map(m=>`<button class="plmed" data-pm="${m.id}">${pillSvg(m.sh,m.c,m.c2)}<span><b>${esc(m.com)}${m.dose?' '+esc(m.dose):''}</b><span class="pa">${esc(m.act||'')}${m.why?' · '+esc(m.why):''}</span><span class="plsc">${PLT.filter(([k])=>(m.q||{})[k]>0).map(([k,n,c])=>`<i class="${k==='m'?'m':''}" style="--c:${c}">${n} ${qs(m.q[k])}</i>`).join('')}<em>${m.days&&m.days.length&&m.days.length<7?'Solo '+m.days.map(i=>PLDL[i]).join(', '):'Todos los días'}</em></span>${m.note?`<span class="pa">${esc(m.note)}</span>`:''}</span><span style="color:var(--soft);font-weight:900">›</span></button>`).join(''):'<p class="cs">Todavía no hay medicación. Pulsa "+ Añadir" para poner la primera pastilla.</p>';
+ document.getElementById('plmeds').innerHTML=L.length?L.map((m,ix)=>`<div class="plrow"><button class="plmed" data-pm="${m.id}">${pillSvg(m.sh,m.c,m.c2)}<span><b>${esc(m.com)}${m.dose?' '+esc(m.dose):''}</b><span class="pa">${esc(m.act||'')}${m.why?' · '+esc(m.why):''}</span><span class="plsc">${PLT.filter(([k])=>(m.q||{})[k]>0).map(([k,n,c])=>`<i class="${k==='m'?'m':''}" style="--c:${c}">${n} ${qs(m.q[k])}</i>`).join('')}<em>${m.days&&m.days.length&&m.days.length<7?'Solo '+m.days.map(i=>PLDL[i]).join(', '):'Todos los días'}</em></span>${m.note?`<span class="pa">${esc(m.note)}</span>`:''}</span><span style="color:var(--soft);font-weight:900">›</span></button><span class="plmv"><button data-pmv="${ix}" data-d="-1" aria-label="Subir" ${ix?'':'disabled'}>▲</button><button data-pmv="${ix}" data-d="1" aria-label="Bajar" ${ix<L.length-1?'':'disabled'}>▼</button></span></div>`).join(''):'<p class="cs">Todavía no hay medicación. Pulsa "+ Añadir" para poner la primera pastilla.</p>';
  pp.querySelector('#plmain').hidden=false;document.getElementById('pltoma').hidden=true;document.getElementById('plform').hidden=true;document.getElementById('pladd').hidden=false;pp.querySelector('h3').textContent='Pastillero'}
 function plToma(k,i){const L=meds(),dk=key(addD(plW,i)),t=PLT.find(x=>x[0]===k),ps=L.filter(m=>plOn(m,k,i)),tk=takenO(),dn=tk[dk+'|'+k];const d=addD(plW,i);
  document.getElementById('plmain').hidden=true;const el=document.getElementById('pltoma');el.hidden=false;document.getElementById('pladd').hidden=true;
@@ -854,6 +854,7 @@ document.getElementById('pillp').addEventListener('click',e=>{const t=e.target.c
  if(t.id==='pladd')return plForm(null);
  if(t.id==='plback'||t.id==='pfcancel')return plDraw();
  if(t.dataset.pt)return plToma(t.dataset.pt[0],+t.dataset.pt.slice(1));
+ if(t.dataset.pmv){const L=meds(),i=+t.dataset.pmv,j=i+(+t.dataset.d);if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];S.meds=L;save();return plDraw()}
  if(t.dataset.pm){const m=meds().find(x=>x.id===t.dataset.pm);return plForm(m)}
  if(t.dataset.pdone){const tk=takenO(),k=t.dataset.pdone;if(tk[k])delete tk[k];else tk[k]={by:PF.me||'',t:Date.now()};const cut=key(addD(new Date(),-60));for(const x of Object.keys(tk))if(x<cut)delete tk[x];save();const [dk,kk]=k.split('|');plDraw();toast(tk[k]?'Toma marcada como dada':'Toma desmarcada');return}
  if(t.dataset.psh){plF.sh=t.dataset.psh;return plFormDraw()}
